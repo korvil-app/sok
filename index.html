@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>S.O.K. — Sistema Operacional KORVIL</title>
+<meta name="color-scheme" content="dark">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{max-width:100%;overflow-x:hidden}
+body{background:#070b12;color:#e8eef7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh;display:flex;flex-direction:column}
+header{background:#0d1522;border-bottom:1px solid #1e293b;padding:14px 18px}
+header h1{font-size:18px;font-weight:800}
+header h1 span{color:#38bdf8}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.flow a{color:#e8eef7;text-decoration:none;font-size:13px;font-weight:700;background:#111c2e;border:1px solid #1e293b;border-radius:999px;padding:8px 14px}
+.flow a:hover{border-color:#38bdf8}
+.flow a.aqui{background:#0284c7;border-color:#0284c7;color:#fff}
+.flow a.liga{background:#0c2a3d;border-color:#155e75;color:#7dd3fc}
+main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:28px 18px;display:flex;flex-direction:column;gap:20px}
+.hero h2{font-size:34px;line-height:1.15}
+.hero h2 span{color:#38bdf8}
+.hero p{color:#8fa3bd;font-size:16px;line-height:1.6;margin-top:10px}
+.card{background:#0d1522;border:1px solid #1e293b;border-radius:14px;padding:18px}
+.card h3{font-size:16px;margin-bottom:10px}
+.card ul{list-style:none;display:flex;flex-direction:column;gap:8px;color:#cbd5e1;font-size:15px;line-height:1.5}
+.card ul li::before{content:"▸ ";color:#38bdf8;font-weight:800}
+.passo{color:#cbd5e1;font-size:15px;line-height:1.7}
+.passo b{color:#fff}
+.tela3{display:grid;grid-template-columns:220px 1fr 1fr;gap:0;border:1px solid #1e293b;border-radius:14px;overflow:hidden;background:#0d1522}
+.tela3>div{padding:16px}
+.tela3 .menu{border-right:1px solid #1e293b;background:#0b1220}
+.tela3 .meio{border-right:1px solid #1e293b}
+.tela3 h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#7dd3fc;margin-bottom:12px}
+.tela3 .menu ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.tela3 .menu a{display:block;color:#e8eef7;text-decoration:none;font-size:14px;background:#111c2e;border:1px solid #1e293b;border-radius:8px;padding:9px 12px}
+.tela3 .menu a:hover{border-color:#38bdf8}
+.tela3 .meio ul{list-style:none;color:#cbd5e1;font-size:14px;line-height:1.9;font-family:ui-monospace,Consolas,monospace}
+.tela3 .meio ul b{color:#fff}
+.tela3 .dir{font-size:14px;color:#cbd5e1;line-height:1.7}
+.tela3 .dir b{color:#7dd3fc}
+.terminal{background:#020617;border:1px solid #1e293b;border-radius:14px;padding:16px;font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.7;color:#a5f3fc}
+.terminal .prompt{color:#38bdf8;font-weight:700}
+.terminal input{background:transparent;border:none;outline:none;color:#e8eef7;font:inherit;width:70%}
+.repos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.repo{background:#0d1522;border:1px solid #1e293b;border-radius:12px;padding:14px}
+.repo b{font-size:15px}
+.repo p{color:#8fa3bd;font-size:13px;margin:6px 0 10px;line-height:1.5}
+.repo a{color:#38bdf8;font-size:13px;text-decoration:none;margin-right:12px}
+.repo a:hover{text-decoration:underline}
+footer{border-top:1px solid #1e293b;padding:14px 18px;color:#8fa3bd;font-size:13px;text-align:center}
+footer a{color:#38bdf8}
+@media (max-width:760px){
+  .hero h2{font-size:26px}
+  .tela3{grid-template-columns:1fr}
+  .tela3 .menu,.tela3 .meio{border-right:none;border-bottom:1px solid #1e293b}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>KORVIL <span>· S.O.K.</span></h1>
+  <nav class="flow" aria-label="Fluxo completo">
+    <a href="https://korvil-app.github.io/korvil-app/">KORVIL</a>
+    <a href="https://korvil-app.github.io/alfa/">Alfa</a>
+    <a href="https://korvil-app.github.io/kai-app/">K-A.I</a>
+    <a href="https://korvil-app.github.io/kbd/">K-B.D</a>
+    <a href="https://korvil-app.github.io/kor/">K-O.R</a>
+    <a href="https://korvil-app.github.io/forja/">Forja</a>
+    <a href="https://korvil-app.github.io/omega/">Ômega</a>
+    <a href="https://korvil-app.github.io/sok/" class="aqui">S.O.K.</a>
+    <a href="https://korvil-app.github.io/sok/" class="liga">S.O.K. liga tudo</a>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <h2>S.O.K. <span>— o Sistema Operacional KORVIL</span></h2>
+    <p>O S.O.K. <b>não é uma IA</b>: é o sistema operacional do KORVIL — o escritório do projeto. Ele lê o Alfa, transforma cada criação em código-fonte e em prompt, guarda os prompts, os comandos e os códigos, organiza a estrutura inteira estilo GitHub e abriga as IAs: Kai (K-A.I), KBD (K-B.D), KOR (K-O.R) e as próximas.</p>
+  </div>
+
+  <div class="card">
+    <h3>Como funciona no fluxo</h3>
+    <p class="passo"><b>Alfa</b> inventa → <b>K-A.I</b> melhora a ideia → <b>K-B.D</b> monta a lógica e os dados → <b>K-O.R</b> constrói renderizado → <b>Forja</b> gera e instala → <b>Ômega</b> é o final. O <b>S.O.K.</b> é o sistema que liga tudo: lê o Alfa, gera os prompts de cada IA no seu cargo e mantém o fluxo andando.</p>
+  </div>
+
+  <div class="tela3" aria-label="Tela do S.O.K.: menu, estrutura e página renderizada">
+    <div class="menu">
+      <h4>Funções</h4>
+      <ul>
+        <li><a href="#terminal">Terminal do Kai</a></li>
+        <li><a href="#estrutura">Estrutura total (GitHub)</a></li>
+        <li><a href="#prompts">Prompts das IAs</a></li>
+        <li><a href="#sdk">SDK e códigos</a></li>
+        <li><a href="#cameras">Multi Câmeras</a></li>
+        <li><a href="#remoto">Controle Remoto</a></li>
+        <li><a href="#repos">Repositórios</a></li>
+      </ul>
+    </div>
+    <div class="meio" id="estrutura">
+      <h4>Estrutura total — estilo GitHub</h4>
+      <ul>
+        <li>📁 <b>KORVIL</b> — a marca, a apresentação final</li>
+        <li>📁 <b>Alfa</b> — a semente: todas as criações</li>
+        <li>📁 <b>K-A.I</b> — Kai, o Arquiteto</li>
+        <li>📁 <b>K-B.D</b> — KBD, o Engenheiro</li>
+        <li>📁 <b>K-O.R</b> — Core, o Construtor</li>
+        <li>📁 <b>Forja</b> — o Mestre de obras</li>
+        <li>📁 <b>S.O.K.</b> — o escritório (você está aqui)</li>
+        <li>📁 <b>Ômega</b> — o final, gerado e instalado</li>
+        <li>📄 FLUXO.md — o fluxo Alfa → Trindade → Ômega</li>
+      </ul>
+    </div>
+    <div class="dir">
+      <h4>Página renderizada</h4>
+      <p>Aqui aparece renderizada a página que você clicar na estrutura do meio — igual ao GitHub: clica no arquivo e ele abre aqui, pronto para usar, sem sair desta tela.</p>
+      <p style="margin-top:10px">O S.O.K. guarda tudo que entra novo no Alfa e cria o prompt sozinho, sem clicar em atualizar.</p>
+    </div>
+  </div>
+
+  <div class="terminal" id="terminal">
+    <div><span class="prompt">kai@sok:~$</span> S.O.K. — Sistema Operacional KORVIL · Terminal do Kai</div>
+    <div>Digite um comando (ex: <b>status</b>, <b>fluxo</b>, <b>k-ai</b>, <b>k-bd</b>, <b>k-or</b>, <b>forja</b>, <b>limpar</b>) ou use a sintaxe <b>K-: sua ideia .</b></div>
+    <div id="termOut"></div>
+    <div><span class="prompt">kai@sok:~$</span> <input id="termIn" type="text" placeholder="fale ou digite o comando…" autocomplete="off" aria-label="Terminal do Kai"></div>
+  </div>
+
+  <div class="card" id="prompts">
+    <h3>Prompts das IAs</h3>
+    <ul>
+      <li>Um prompt para cada IA e cada função — comando de voz, conversação, ideias, memória, lógica/SQL, renderizado e geração</li>
+      <li>Tudo que entra novo no Alfa ganha o seu prompt sozinho, sem clicar em atualizar</li>
+      <li>O chat do Kai é um só em todos os lugares — e aqui ele também é terminal</li>
+    </ul>
+  </div>
+
+  <div class="card" id="sdk">
+    <h3>SDK e códigos</h3>
+    <ul>
+      <li>A fonte e a estrutura dos códigos e dos prompts, no GitHub e nas pastas locais</li>
+      <li>Evolução contínua: com o arquivo aberto, a cada 3 minutos ele registra o que mudou; a cada 1 hora fecha a versão da hora</li>
+      <li>Sem chave de API externa: funciona como o próprio sistema do KORVIL</li>
+    </ul>
+  </div>
+
+  <div class="card" id="cameras">
+    <h3>Multi Câmeras — um link só</h3>
+    <ul>
+      <li>Sem código de sala, sem Bluetooth e sem cabo: abra o mesmo link no celular e no notebook e todas as câmeras aparecem juntas no monitor</li>
+      <li>Celular = K-A.I · Webcam USB = K-B.D · Câmera do notebook = K-O.R</li>
+      <li>A tela do Multi Câmeras fica no meio do S.O.K., embaixo do terminal</li>
+    </ul>
+  </div>
+
+  <div class="card" id="remoto">
+    <h3>Controle Remoto — um link só</h3>
+    <ul>
+      <li>Do celular, pelo mesmo link, você controla o S.O.K. aberto no notebook: abrir qualquer tela, rolar, tela cheia e tirar foto da câmera dele</li>
+      <li>O comando executa na hora no aparelho de destino</li>
+    </ul>
+  </div>
+
+  <div class="card" id="repos">
+    <h3>Repositórios — o fluxo completo</h3>
+    <div class="repos">
+      <div class="repo"><b>Alfa</b><p>A semente: todas as criações, guardada para recriar tudo.</p><a href="https://github.com/korvil-app/alfa">GitHub</a><a href="https://korvil-app.github.io/alfa/">Pages</a></div>
+      <div class="repo"><b>S.O.K.</b><p>O sistema operacional — você está aqui.</p><a href="https://github.com/korvil-app/sok">GitHub</a><a href="https://korvil-app.github.io/sok/">Pages</a></div>
+      <div class="repo"><b>K-A.I — kai-app</b><p>Kai, o Arquiteto: melhora as ideias.</p><a href="https://github.com/korvil-app/kai-app">GitHub</a><a href="https://korvil-app.github.io/kai-app/">Pages</a></div>
+      <div class="repo"><b>K-B.D — kbd</b><p>KBD, o Engenheiro: lógica, SQL e dados.</p><a href="https://github.com/korvil-app/kbd">GitHub</a><a href="https://korvil-app.github.io/kbd/">Pages</a></div>
+      <div class="repo"><b>K-O.R — kor</b><p>Core, o Construtor: o renderizado.</p><a href="https://github.com/korvil-app/kor">GitHub</a><a href="https://korvil-app.github.io/kor/">Pages</a></div>
+      <div class="repo"><b>Forja — forja</b><p>O Mestre de obras: gera e instala.</p><a href="https://github.com/korvil-app/forja">GitHub</a><a href="https://korvil-app.github.io/forja/">Pages</a></div>
+      <div class="repo"><b>Ômega — omega</b><p>O final: a criação pronta e instalada.</p><a href="https://github.com/korvil-app/omega">GitHub</a><a href="https://korvil-app.github.io/omega/">Pages</a></div>
+      <div class="repo"><b>KORVIL — korvil-app</b><p>A marca: a apresentação final para os clientes.</p><a href="https://github.com/korvil-app/korvil-app">GitHub</a><a href="https://korvil-app.github.io/korvil-app/">Pages</a></div>
+      <div class="repo"><b>kai_gemini</b><p>Kai no estilo Gemini.</p><a href="https://github.com/korvil-app/kai_gemini">GitHub</a><a href="https://korvil-app.github.io/kai_gemini/">Pages</a></div>
+      <div class="repo"><b>korvil-app1</b><p>Projeto KORVIL 1.</p><a href="https://github.com/korvil-app/korvil-app1">GitHub</a><a href="https://korvil-app.github.io/korvil-app1/">Pages</a></div>
+      <div class="repo"><b>korvil-app2</b><p>Projeto KORVIL 2.</p><a href="https://github.com/korvil-app/korvil-app2">GitHub</a><a href="https://korvil-app.github.io/korvil-app2/">Pages</a></div>
+      <div class="repo"><b>Remix-</b><p>Remix do S.O.K.</p><a href="https://github.com/korvil-app/Remix-">GitHub</a><a href="https://korvil-app.github.io/Remix-/">Pages</a></div>
+    </div>
+  </div>
+</main>
+<footer>Repositório: <a href="https://github.com/korvil-app/sok">github.com/korvil-app/sok</a> · KORVIL — Alfa → Trindade → Ômega · S.O.K. liga tudo</footer>
+<script>
+(function(){
+  var out=document.getElementById('termOut'), inp=document.getElementById('termIn');
+  function print(t){var d=document.createElement('div');d.textContent=t;out.appendChild(d);}
+  function answer(c){
+    c=(c||'').trim();
+    if(!c) return;
+    print('kai@sok:~$ '+c);
+    var l=c.toLowerCase();
+    if(l==='limpar'){out.innerHTML='';return;}
+    if(l==='status'){print('S.O.K. online · K-A.I, K-B.D e K-O.R acoplados · Alfa → Trindade → Ômega.');return;}
+    if(l==='fluxo'){print('Alfa → K-A.I → K-B.D → K-O.R → Forja → Ômega. O S.O.K. liga tudo.');return;}
+    if(l==='k-ai'){print('K-A.I — Kai, o Arquiteto: melhora a ideia e gera os comandos.');return;}
+    if(l==='k-bd'){print('K-B.D — KBD, o Engenheiro: monta a lógica, o SQL e os dados.');return;}
+    if(l==='k-or'){print('K-O.R — Core, o Construtor: constrói já renderizado.');return;}
+    if(l==='forja'){print('Forja — o Mestre de obras: gera e instala no Ômega.');return;}
+    if(l.indexOf('k-:')===0){print('Recebido no S.O.K.: "'+c.slice(3).replace(/\.$/,'').trim()+'" — o Alfa guarda, a Trindade executa e a Forja gera.');return;}
+    print('Comando registrado no S.O.K.: "'+c+'". Diga "status" ou "fluxo" para ver o sistema.');
+  }
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){answer(inp.value);inp.value='';}});
+})();
+</script>
+</body>
+</html>
