@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070312">
+<title>S.O.K. • Central das IAs KORVIL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#3b1470,#070312 60%);color:#f2efff;min-height:100dvh}
+header{padding:22px 18px 8px;text-align:center}
+h1{margin:0;font-size:26px;letter-spacing:.06em}h1 b{color:#b78cff;text-shadow:0 0 18px #762ed0}
+p.sub{opacity:.75;margin:6px 0 0;font-size:14px}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px}
+button{background:linear-gradient(135deg,#762ed0,#2b0a55);color:#fff;border:1px solid #b78cff66;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}
+button.ghost{background:#ffffff14}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:6px 16px 28px;max-width:980px;margin:auto}
+a.card{display:block;text-decoration:none;color:inherit;background:linear-gradient(160deg,#ffffff14,#ffffff05);border:1px solid #b78cff44;border-radius:18px;padding:18px 14px;box-shadow:0 8px 24px #0008}
+a.card:active{transform:scale(.98)}
+.ico{font-size:30px}.nome{font-weight:800;margin-top:8px}.func{opacity:.72;font-size:13px;margin-top:2px}
+h2{max-width:980px;margin:4px auto;padding:0 16px;font-size:16px;color:#cfb6ff}
+footer{text-align:center;opacity:.55;font-size:12px;padding:0 16px 26px}
+</style><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"></head><body>
+<header><h1>⚡ S.O.K. • <b>Central das IAs</b></h1>
+<p class="sub">Todos os apps das suas IAs num lugar só. Toque numa IA para abrir a página original dela.</p></header>
+<div class="bar">
+<button id="instalar" hidden>📲 Instalar esta central</button>
+<button class="ghost" id="baixar">⬇ Baixar arquivo completo</button>
+<button class="ghost" id="copiar">⧉ Copiar código completo</button>
+</div>
+<div class="grid" id="grid"></div>
+<h2 id="novasTitulo" hidden>✨ Novas IAs detectadas no GitHub</h2>
+<div class="grid" id="novas"></div>
+<footer>Central do S.O.K. — Sistema Operacional KORVIL • novas IAs da conta korvil-app aparecem aqui automaticamente</footer>
+<script>
+const IAS=[
+["K-A.I","kai","🧠","Pensamento e ideias"],["K-B.D","kbd","🗄️","Lógica e dados"],
+["K-O.R","kor","👁️","Visual, câmeras e construção"],["SISTEMA K","sistemak","🔑","Documentos e serviços"],
+["K-TP","ktp","🐆","Treinamento Personalizado"],["K-AFORTUNADO","kafortunado","🧭","Finanças e empreendedorismo"],
+["K-ALMA","kalma","🪷","Saúde e beleza"],["S.O.K.","sok","🪐","Sistema Operacional KORVIL"],
+["Alfa","alfa","🌱","Fonte e laboratório"],["Ômega","omega","⭕","Executor e conclusão"],
+["Forja","forja","🔥","Geradora de criações"],["K.L","kloja","🛍️","KORVIL Loja"],
+["K-OMFOME","komfome","🍲","Comida"],["K-ONVERSA","konversa","🔊","Voz e conversa de todas"],
+["K-EDITOR","keditor","🎬","Imagem e vídeo"],["K-LONE","klone","◐","Clonador e recriador"]];
+const grid=document.getElementById('grid');
+for(const[nome,repo,ico,func]of IAS){
+ const a=document.createElement('a');a.className='card';a.href=`https://korvil-app.github.io/${repo}/`;
+ a.innerHTML=`<div class="ico">${ico}</div><div class="nome">${nome}</div><div class="func">${func}</div>`;
+ grid.appendChild(a);
+}
+// Novas IAs: qualquer repositório novo da conta korvil-app com Pages entra sozinho
+(async()=>{try{
+ const r=await fetch('https://api.github.com/users/korvil-app/repos?per_page=100');
+ if(!r.ok)return;const repos=await r.json();const conhecidos=new Set(IAS.map(i=>i[1]));
+ const novas=repos.filter(x=>x.has_pages&&!conhecidos.has(x.name));
+ if(!novas.length)return;
+ document.getElementById('novasTitulo').hidden=false;
+ for(const repo of novas){
+  const a=document.createElement('a');a.className='card';a.href=`https://korvil-app.github.io/${repo.name}/`;
+  a.innerHTML=`<div class="ico">✨</div><div class="nome">${repo.name}</div><div class="func">Nova IA adicionada automaticamente</div>`;
+  document.getElementById('novas').appendChild(a);
+ }
+}catch(e){}})();
+// Instalar (PWA): manifesto gerado na hora; no repositório vai junto manifest.json + sw.js
+let promptInstalar=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstalar=e;document.getElementById('instalar').hidden=false;});
+document.getElementById('instalar').onclick=async()=>{if(promptInstalar){promptInstalar.prompt();}};
+document.getElementById('baixar').onclick=()=>{
+ const blob=new Blob(['<!doctype html>\n'+document.documentElement.outerHTML],{type:'text/html'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='central-das-ias.html';a.click();};
+document.getElementById('copiar').onclick=async()=>{
+ await navigator.clipboard.writeText('<!doctype html>\n'+document.documentElement.outerHTML);
+ alert('Código completo copiado ✅');};
+</script><script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));let recarregou=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!recarregou){recarregou=true;location.reload();}});}</script></body></html>
