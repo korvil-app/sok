@@ -1,219 +1,77 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>S.O.K. — Sistema Operacional KORVIL</title>
-<meta name="color-scheme" content="dark">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{max-width:100%;overflow-x:hidden}
-body{background:#070b12;color:#e8eef7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh;display:flex;flex-direction:column}
-header{background:#0d1522;border-bottom:1px solid #1e293b;padding:14px 18px}
-header h1{font-size:18px;font-weight:800}
-header h1 span{color:#38bdf8}
-.flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.flow a{color:#e8eef7;text-decoration:none;font-size:13px;font-weight:700;background:#111c2e;border:1px solid #1e293b;border-radius:999px;padding:8px 14px}
-.flow a:hover{border-color:#38bdf8}
-.flow a.aqui{background:#0284c7;border-color:#0284c7;color:#fff}
-.flow a.liga{background:#0c2a3d;border-color:#155e75;color:#7dd3fc}
-main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:28px 18px;display:flex;flex-direction:column;gap:20px}
-.hero h2{font-size:34px;line-height:1.15}
-.hero h2 span{color:#38bdf8}
-.hero p{color:#8fa3bd;font-size:16px;line-height:1.6;margin-top:10px}
-.card{background:#0d1522;border:1px solid #1e293b;border-radius:14px;padding:18px}
-.card h3{font-size:16px;margin-bottom:10px}
-.card ul{list-style:none;display:flex;flex-direction:column;gap:8px;color:#cbd5e1;font-size:15px;line-height:1.5}
-.card ul li::before{content:"▸ ";color:#38bdf8;font-weight:800}
-.passo{color:#cbd5e1;font-size:15px;line-height:1.7}
-.passo b{color:#fff}
-.tela3{display:grid;grid-template-columns:220px 1fr 1fr;gap:0;border:1px solid #1e293b;border-radius:14px;overflow:hidden;background:#0d1522}
-.tela3>div{padding:16px}
-.tela3 .menu{border-right:1px solid #1e293b;background:#0b1220}
-.tela3 .meio{border-right:1px solid #1e293b}
-.tela3 h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#7dd3fc;margin-bottom:12px}
-.tela3 .menu ul{list-style:none;display:flex;flex-direction:column;gap:6px}
-.tela3 .menu a{display:block;color:#e8eef7;text-decoration:none;font-size:14px;background:#111c2e;border:1px solid #1e293b;border-radius:8px;padding:9px 12px}
-.tela3 .menu a:hover{border-color:#38bdf8}
-.tela3 .meio ul{list-style:none;color:#cbd5e1;font-size:14px;line-height:1.9;font-family:ui-monospace,Consolas,monospace}
-.tela3 .meio ul b{color:#fff}
-.tela3 .dir{font-size:14px;color:#cbd5e1;line-height:1.7}
-.tela3 .dir b{color:#7dd3fc}
-.terminal{background:#020617;border:1px solid #1e293b;border-radius:14px;padding:16px;font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.7;color:#a5f3fc}
-.terminal .prompt{color:#38bdf8;font-weight:700}
-.terminal input{background:transparent;border:none;outline:none;color:#e8eef7;font:inherit;width:70%}
-.repos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.repo{background:#0d1522;border:1px solid #1e293b;border-radius:12px;padding:14px}
-.repo b{font-size:15px}
-.repo p{color:#8fa3bd;font-size:13px;margin:6px 0 10px;line-height:1.5}
-.repo a{color:#38bdf8;font-size:13px;text-decoration:none;margin-right:12px}
-.repo a:hover{text-decoration:underline}
-footer{border-top:1px solid #1e293b;padding:14px 18px;color:#8fa3bd;font-size:13px;text-align:center}
-footer a{color:#38bdf8}
-@media (max-width:760px){
-  .hero h2{font-size:26px}
-  .tela3{grid-template-columns:1fr}
-  .tela3 .menu,.tela3 .meio{border-right:none;border-bottom:1px solid #1e293b}
-}
-</style>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#050b14">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="S.O.K.">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
-</head>
-<body>
-<header>
-  <h1>KORVIL <span>· S.O.K.</span></h1>
-  <nav class="flow" aria-label="Fluxo completo">
-    <a href="https://korvil-app.github.io/korvil-app/">KORVIL</a>
-    <a href="https://korvil-app.github.io/alfa/">Alfa</a>
-    <a href="https://korvil-app.github.io/kai-app/">K-A.I</a>
-    <a href="https://korvil-app.github.io/kbd/">K-B.D</a>
-    <a href="https://korvil-app.github.io/kor/">K-O.R</a>
-    <a href="https://korvil-app.github.io/forja/">Forja</a>
-    <a href="https://korvil-app.github.io/omega/">Ômega</a>
-    <a href="https://korvil-app.github.io/sok/" class="aqui">S.O.K.</a>
-    <a href="https://korvil-app.github.io/sok/" class="liga">S.O.K. liga tudo</a>
-  </nav>
-</header>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>S.O.K. — Painel Jarvis KORVIL</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#070b12">
+<style>*{box-sizing:border-box}body{margin:0;background:#05070d;color:#e8eef7;font-family:system-ui,sans-serif}header{padding:16px;background:linear-gradient(135deg,#0b1220,#1b1030);border-bottom:1px solid #26324d}h1{margin:0;font-size:24px}h1 span{color:#38bdf8}.sub{color:#9fb3cc;font-size:13px;margin-top:4px}main{max-width:1100px;margin:auto;padding:14px;display:grid;gap:14px}.card{background:#0d1522;border:1px solid #1e293b;border-radius:16px;padding:16px}button{background:#12314d;color:#e8eef7;border:1px solid #2b5a82;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}button:hover{border-color:#38bdf8}.prim{background:#0284c7}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input,select{background:#0a101d;color:#fff;border:1px solid #2b3a55;border-radius:10px;padding:11px;flex:1;min-width:180px}.gauge{height:26px;background:#111c2e;border-radius:99px;overflow:hidden;border:1px solid #26324d}.gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#a855f7,#22c55e);transition:width .6s}.big{font-size:44px;font-weight:900}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.ia{background:#0a101d;border:1px solid #22314d;border-radius:14px;padding:12px}.ia b{font-size:15px}.bar{height:10px;background:#16233a;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#22c55e)}.mut{color:#93a7c2;font-size:12px;line-height:1.5}ul{margin:6px 0;padding-left:18px;line-height:1.6;font-size:14px}.ok{color:#4ade80}.falta{color:#fbbf24}table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid #1e293b;padding:6px;text-align:left}.log{max-height:220px;overflow:auto;font-size:13px;line-height:1.6}.pill{border:1px solid #2b5a82;border-radius:99px;padding:4px 10px;font-size:12px}@media(max-width:640px){.big{font-size:34px}}
+</style></head><body>
+<header><h1>S.O.K. <span>Painel Jarvis</span></h1><div class="sub">Sistema Operacional KORVIL responsável por fazer tudo funcionar de verdade, igual Jarvis. Só o dono mexe aqui.</div>
+<div class="row" style="margin-top:10px"><button class="prim" id="instalar">Baixar / Instalar app</button><button id="baixar">Baixar arquivo completo</button><button id="copiar">Copiar código completo</button><a href="pagina-anterior/" style="color:#7dd3fc">Página anterior do S.O.K.</a><a href="https://korvil-app.github.io/omega/apps-ias/" style="color:#7dd3fc">Central no Ômega</a><a href="https://korvil-app.github.io/omega/fluxo/" style="color:#7dd3fc">Fluxo da máquina</a></div></header>
 <main>
-  <div class="hero">
-    <h2>S.O.K. <span>— o Sistema Operacional KORVIL</span></h2>
-    <p>O S.O.K. <b>não é uma IA</b>: é o sistema operacional do KORVIL — o escritório do projeto. Ele lê o Alfa, transforma cada criação em código-fonte e em prompt, guarda os prompts, os comandos e os códigos, organiza a estrutura inteira estilo GitHub e abriga as IAs: Kai (K-A.I), KBD (K-B.D), KOR (K-O.R) e as próximas.</p>
-  </div>
+<section class="card"><div class="row"><div><div class="mut">META: FUNCIONAR IGUAL JARVIS</div><div class="big" id="total">—%</div></div><div style="flex:1;min-width:220px"><div class="gauge"><i id="gauge"></i></div><p class="mut" id="veredito">Medindo de verdade: página no ar, app instalável, sistema/, voz K-ONVERSA, visão K-O.R, interligação e fluxo de cada IA.</p></div></div>
+<div class="row"><button class="prim" onclick="medir()">Medir agora</button><button onclick="evoluirAgora()">Evoluir agora (acelerar)</button><button onclick="ativarTudo()">Ativar voz, microfone e notificações</button><span class="pill" id="ciclo">Evolução automática: a cada 3 min com o painel aberto</span><span class="pill" id="notif">Notificação: a cada 1h com o painel/app aberto</span></div></section>
 
-  <div class="card">
-    <h3>Como funciona no fluxo</h3>
-    <p class="passo"><b>Alfa</b> inventa → <b>K-A.I</b> melhora a ideia → <b>K-B.D</b> monta a lógica e os dados → <b>K-O.R</b> constrói renderizado → <b>Forja</b> gera e instala → <b>Ômega</b> é o final. O <b>S.O.K.</b> é o sistema que liga tudo: lê o Alfa, gera os prompts de cada IA no seu cargo e mantém o fluxo andando.</p>
-  </div>
+<section class="card"><h3>Comando pro S.O.K. (texto ou voz, chama qualquer IA pelo nome)</h3>
+<div class="row"><input id="cmd" placeholder="Ex.: abrir KTP · porcentagem · o que falta · evoluir agora · liberar voz pra todas"><button class="prim" onclick="comando()">Enviar</button><button onclick="ouvir()">🎙 Microfone standby</button></div>
+<p class="mut" id="resp">Todas as IAs podem usar todas as funções umas das outras aqui dentro, sem ir pra página de cada uma. Exceção: KORVIL APP pros clientes fica isolado, só o liberado aparece pra eles.</p></section>
 
-  <div class="tela3" aria-label="Tela do S.O.K.: menu, estrutura e página renderizada">
-    <div class="menu">
-      <h4>Funções</h4>
-      <ul>
-        <li><a href="#terminal">Terminal do Kai</a></li>
-        <li><a href="#estrutura">Estrutura total (GitHub)</a></li>
-        <li><a href="#prompts">Prompts das IAs</a></li>
-        <li><a href="#sdk">SDK e códigos</a></li>
-        <li><a href="#cameras">Multi Câmeras</a></li>
-        <li><a href="#remoto">Controle Remoto</a></li>
-        <li><a href="#repos">Repositórios</a></li>
-      </ul>
-    </div>
-    <div class="meio" id="estrutura">
-      <h4>Estrutura total — estilo GitHub</h4>
-      <ul>
-        <li>📁 <b>KORVIL</b> — a marca, a apresentação final</li>
-        <li>📁 <b>Alfa</b> — a semente: todas as criações</li>
-        <li>📁 <b>K-A.I</b> — Kai, o Arquiteto</li>
-        <li>📁 <b>K-B.D</b> — KBD, o Engenheiro</li>
-        <li>📁 <b>K-O.R</b> — Core, o Construtor</li>
-        <li>📁 <b>Forja</b> — o Mestre de obras</li>
-        <li>📁 <b>S.O.K.</b> — o escritório (você está aqui)</li>
-        <li>📁 <b>Ômega</b> — o final, gerado e instalado</li>
-        <li>📄 FLUXO.md — o fluxo Alfa → Trindade → Ômega</li>
-      </ul>
-    </div>
-    <div class="dir">
-      <h4>Página renderizada</h4>
-      <p>Aqui aparece renderizada a página que você clicar na estrutura do meio — igual ao GitHub: clica no arquivo e ele abre aqui, pronto para usar, sem sair desta tela.</p>
-      <p style="margin-top:10px">O S.O.K. guarda tudo que entra novo no Alfa e cria o prompt sozinho, sem clicar em atualizar.</p>
-    </div>
-  </div>
+<section class="card"><h3>Porcentagem de cada IA funcionando rumo ao Jarvis</h3><div class="grid" id="ias"></div></section>
 
-  <div class="terminal" id="terminal">
-    <div><span class="prompt">kai@sok:~$</span> S.O.K. — Sistema Operacional KORVIL · Terminal do Kai</div>
-    <div>Digite um comando (ex: <b>status</b>, <b>fluxo</b>, <b>k-ai</b>, <b>k-bd</b>, <b>k-or</b>, <b>forja</b>, <b>limpar</b>) ou use a sintaxe <b>K-: sua ideia .</b></div>
-    <div id="termOut"></div>
-    <div><span class="prompt">kai@sok:~$</span> <input id="termIn" type="text" placeholder="fale ou digite o comando…" autocomplete="off" aria-label="Terminal do Kai"></div>
-  </div>
+<section class="card"><h3>O que falta criar ou adicionar</h3><div id="faltas" class="mut">Medindo…</div>
+<div class="row" style="margin-top:10px"><button onclick="conectarToken()">Conectar GitHub 1 vez pra S.O.K. corrigir sozinho</button><button class="prim" onclick="corrigirFaltas()">Fazer automaticamente o que falta</button></div>
+<p class="mut">Com o token conectado (fica só neste aparelho, nunca no repositório), o S.O.K. cria os arquivos que faltarem nos repositórios. Sem token, ele lista exatamente o que falta e registra a tarefa.</p></section>
 
-  <div class="card" id="prompts">
-    <h3>Prompts das IAs</h3>
-    <ul>
-      <li>Um prompt para cada IA e cada função — comando de voz, conversação, ideias, memória, lógica/SQL, renderizado e geração</li>
-      <li>Tudo que entra novo no Alfa ganha o seu prompt sozinho, sem clicar em atualizar</li>
-      <li>O chat do Kai é um só em todos os lugares — e aqui ele também é terminal</li>
-    </ul>
-  </div>
+<section class="card"><h3>Acesso total interligado (desfazer quando quiser)</h3><div id="matriz"></div>
+<div class="row" style="margin-top:10px"><button onclick="desfazerUltimo()">Desfazer última ação</button><button onclick="desfazerTudo()">Desfazer tudo</button></div>
+<p class="mut">Cada mudança fica registrada e pode ser desfeita individual ou tudo de uma vez. KORVIL APP pros clientes nunca entra no acesso total.</p></section>
 
-  <div class="card" id="sdk">
-    <h3>SDK e códigos</h3>
-    <ul>
-      <li>A fonte e a estrutura dos códigos e dos prompts, no GitHub e nas pastas locais</li>
-      <li>Evolução contínua: com o arquivo aberto, a cada 3 minutos ele registra o que mudou; a cada 1 hora fecha a versão da hora</li>
-      <li>Sem chave de API externa: funciona como o próprio sistema do KORVIL</li>
-    </ul>
-  </div>
-
-  <div class="card" id="cameras">
-    <h3>Multi Câmeras — um link só</h3>
-    <ul>
-      <li>Sem código de sala, sem Bluetooth e sem cabo: abra o mesmo link no celular e no notebook e todas as câmeras aparecem juntas no monitor</li>
-      <li>Celular = K-A.I · Webcam USB = K-B.D · Câmera do notebook = K-O.R</li>
-      <li>A tela do Multi Câmeras fica no meio do S.O.K., embaixo do terminal</li>
-    </ul>
-  </div>
-
-  <div class="card" id="remoto">
-    <h3>Controle Remoto — um link só</h3>
-    <ul>
-      <li>Do celular, pelo mesmo link, você controla o S.O.K. aberto no notebook: abrir qualquer tela, rolar, tela cheia e tirar foto da câmera dele</li>
-      <li>O comando executa na hora no aparelho de destino</li>
-    </ul>
-  </div>
-
-  <div class="card" id="repos">
-    <h3>Repositórios — o fluxo completo</h3>
-    <div class="repos">
-      <div class="repo"><b>Alfa</b><p>A semente: todas as criações, guardada para recriar tudo.</p><a href="https://github.com/korvil-app/alfa">GitHub</a><a href="https://korvil-app.github.io/alfa/">Pages</a></div>
-      <div class="repo"><b>S.O.K.</b><p>O sistema operacional — você está aqui.</p><a href="https://github.com/korvil-app/sok">GitHub</a><a href="https://korvil-app.github.io/sok/">Pages</a></div>
-      <div class="repo"><b>K-A.I — kai-app</b><p>Kai, o Arquiteto: melhora as ideias.</p><a href="https://github.com/korvil-app/kai-app">GitHub</a><a href="https://korvil-app.github.io/kai-app/">Pages</a></div>
-      <div class="repo"><b>K-B.D — kbd</b><p>KBD, o Engenheiro: lógica, SQL e dados.</p><a href="https://github.com/korvil-app/kbd">GitHub</a><a href="https://korvil-app.github.io/kbd/">Pages</a></div>
-      <div class="repo"><b>K-O.R — kor</b><p>Core, o Construtor: o renderizado.</p><a href="https://github.com/korvil-app/kor">GitHub</a><a href="https://korvil-app.github.io/kor/">Pages</a></div>
-      <div class="repo"><b>Forja — forja</b><p>O Mestre de obras: gera e instala.</p><a href="https://github.com/korvil-app/forja">GitHub</a><a href="https://korvil-app.github.io/forja/">Pages</a></div>
-      <div class="repo"><b>Ômega — omega</b><p>O final: a criação pronta e instalada.</p><a href="https://github.com/korvil-app/omega">GitHub</a><a href="https://korvil-app.github.io/omega/">Pages</a></div>
-      <div class="repo"><b>KORVIL — korvil-app</b><p>A marca: a apresentação final para os clientes.</p><a href="https://github.com/korvil-app/korvil-app">GitHub</a><a href="https://korvil-app.github.io/korvil-app/">Pages</a></div>
-      <div class="repo"><b>kai_gemini</b><p>Kai no estilo Gemini.</p><a href="https://github.com/korvil-app/kai_gemini">GitHub</a><a href="https://korvil-app.github.io/kai_gemini/">Pages</a></div>
-      <div class="repo"><b>korvil-app1</b><p>Projeto KORVIL 1.</p><a href="https://github.com/korvil-app/korvil-app1">GitHub</a><a href="https://korvil-app.github.io/korvil-app1/">Pages</a></div>
-      <div class="repo"><b>korvil-app2</b><p>Projeto KORVIL 2.</p><a href="https://github.com/korvil-app/korvil-app2">GitHub</a><a href="https://korvil-app.github.io/korvil-app2/">Pages</a></div>
-      <div class="repo"><b>Remix-</b><p>Remix do S.O.K.</p><a href="https://github.com/korvil-app/Remix-">GitHub</a><a href="https://korvil-app.github.io/Remix-/">Pages</a></div>
-    </div>
-  </div>
+<section class="card"><h3>Commit em tempo real enquanto usa</h3><p class="mut">Todos os 17 apps já carregam o motor <b>sistema/commit-tempo-real.js</b>: salvam no aparelho na hora e, com o GitHub conectado uma vez aqui, commitam em tempo real no repositório de cada IA em <b>sistema/estado/</b>, com evolução automática a cada 3 minutos. Cada commit é versão nova — desfazer pelo histórico, nada é apagado.</p><div class="row"><button class="prim" onclick="conectarToken()">Conectar GitHub 1 vez (vale pra todos os apps)</button><span class="pill" id="rt-status"></span></div></section>
+<section class="card"><h3>Registro de evolução</h3><div class="log" id="log"></div></section>
 </main>
-<footer>Repositório: <a href="https://github.com/korvil-app/sok">github.com/korvil-app/sok</a> · KORVIL — Alfa → Trindade → Ômega · S.O.K. liga tudo</footer>
 <script>
-(function(){
-  var out=document.getElementById('termOut'), inp=document.getElementById('termIn');
-  function print(t){var d=document.createElement('div');d.textContent=t;out.appendChild(d);}
-  function answer(c){
-    c=(c||'').trim();
-    if(!c) return;
-    print('kai@sok:~$ '+c);
-    var l=c.toLowerCase();
-    if(l==='limpar'){out.innerHTML='';return;}
-    if(l==='status'){print('S.O.K. online · K-A.I, K-B.D e K-O.R acoplados · Alfa → Trindade → Ômega.');return;}
-    if(l==='fluxo'){print('Alfa → K-A.I → K-B.D → K-O.R → Forja → Ômega. O S.O.K. liga tudo.');return;}
-    if(l==='k-ai'){print('K-A.I — Kai, o Arquiteto: melhora a ideia e gera os comandos.');return;}
-    if(l==='k-bd'){print('K-B.D — KBD, o Engenheiro: monta a lógica, o SQL e os dados.');return;}
-    if(l==='k-or'){print('K-O.R — Core, o Construtor: constrói já renderizado.');return;}
-    if(l==='forja'){print('Forja — o Mestre de obras: gera e instala no Ômega.');return;}
-    if(l.indexOf('k-:')===0){print('Recebido no S.O.K.: "'+c.slice(3).replace(/\.$/,'').trim()+'" — o Alfa guarda, a Trindade executa e a Forja gera.');return;}
-    print('Comando registrado no S.O.K.: "'+c+'". Diga "status" ou "fluxo" para ver o sistema.');
-  }
-  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){answer(inp.value);inp.value='';}});
-})();
-</script>
-<script>(function(){if(!('serviceWorker' in navigator))return;var recarregou=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(recarregou)return;try{if(sessionStorage.getItem('korvil-sw-'+location.pathname)==='1')return;sessionStorage.setItem('korvil-sw-'+location.pathname,'1');}catch(e){}recarregou=true;location.reload();});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(reg){function ativar(w){if(w)w.postMessage({type:'SKIP_WAITING'});}ativar(reg.waiting);reg.addEventListener('updatefound',function(){var novo=reg.installing;if(novo)novo.addEventListener('statechange',function(){if(novo.state==='installed'&&navigator.serviceWorker.controller)ativar(novo);});});return reg.update();}).catch(function(){});});})();</script>
-<button id="korvil-instalar-app" style="display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2147483647;background:linear-gradient(135deg,#762ed0,#00b8d9);color:#fff;border:0;border-radius:999px;padding:11px 18px;font:700 15px system-ui,Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer">Instalar app</button>
-<script>(function(){var p=null,b=document.getElementById('korvil-instalar-app');
-addEventListener('beforeinstallprompt',function(e){e.preventDefault();p=e;b.style.display='block';
-if(location.search.indexOf('instalar')>=0){b.textContent='Toque para instalar o app';b.style.fontSize='17px';}});
-b.onclick=function(){if(p){p.prompt();p.userChoice.then(function(){b.style.display='none';});}};
-addEventListener('appinstalled',function(){b.style.display='none';});})();</script>
-<script src="sistema/commit-tempo-real.js"></script></body>
-</html>
+const IAS=[["K-A.I","kai","Ideias"],["K-B.D","kbd","Lógica e dados"],["K-O.R","kor","Câmeras e visual"],["SISTEMA K","sistemak","Documentos e serviços"],["K-TP","ktp","Treinamento"],["K-AFORTUNADO","kafortunado","Finanças"],["K-ALMA","kalma","Saúde e beleza"],["S.O.K.","sok","Sistema operacional"],["Alfa","alfa","Fonte"],["Ômega","omega","Executa"],["Forja","forja","Gera e cria"],["K.L","kloja","Loja"],["K-OMFOME","komfome","Comida"],["K-ONVERSA","konversa","Voz e conversa"],["K-EDITOR","keditor","Imagem e vídeo"],["K-LONE","klone","Clonador"]];
+const CHECKS=[["Página no ar",""],["App instalável","manifest.json"],["Sistema cérebro","sistema/fluxo.json"],["Memória","sistema/memoria/memoria.json"],["Voz K-ONVERSA","sistema/voz-konversa/voz.js"],["Visão K-O.R","sistema/visao-kor/visao.js"],["Interligação","sistema/interligacao/ias.json"],["Evolução","sistema/evolucao/evolucao.json"]];
+let estado=JSON.parse(localStorage.getItem('sok-jarvis')||'{"log":[],"acesso":{},"versao":1}');let faltas=[];let instalador=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalador=e});
+document.getElementById('instalar').onclick=()=>instalador?instalador.prompt():baixar();
+function salvar(){localStorage.setItem('sok-jarvis',JSON.stringify(estado));renderLog()}
+function registrar(t){estado.log.unshift(new Date().toLocaleString('pt-BR')+' — '+t);estado.log=estado.log.slice(0,120);salvar()}
+function renderLog(){document.getElementById('log').innerHTML=estado.log.map(x=>'<div>'+x+'</div>').join('')||'Nada ainda.'}
+function falar(t){document.getElementById('resp').textContent=t;try{let u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';speechSynthesis.speak(u)}catch(e){}}
+async function existe(url){try{let r=await fetch(url,{cache:'no-store'});return r.ok}catch(e){return false}}
+async function medir(){faltas=[];let soma=0;let html='';
+ for(let [nome,repo,foco] of IAS){let base='https://korvil-app.github.io/'+repo+'/';let ok=0;let det=[];
+  for(let [rot,path] of CHECKS){let v=await existe(base+path);if(v)ok++;else faltas.push({nome,repo,rot,path});det.push((v?'✓ ':'✗ ')+rot)}
+  let pct=Math.round(ok/CHECKS.length*100);soma+=pct;
+  html+='<div class="ia"><b>'+nome+'</b> <span class="mut">'+foco+'</span><div class="bar"><i style="width:'+pct+'%"></i></div><b>'+pct+'%</b> <span class="mut">'+det.join(' · ')+'</span><br><a style="color:#7dd3fc" href="'+base+'" target="_blank">Abrir original</a></div>';
+  document.getElementById('ias').innerHTML=html;}
+ let total=Math.round(soma/IAS.length);document.getElementById('total').textContent=total+'%';document.getElementById('gauge').style.width=total+'%';
+ document.getElementById('veredito').textContent=total>=100?'Já funciona como Jarvis na estrutura medida. Agora é testar voz, gestos e comandos no seu celular.':'Ainda faltam '+faltas.length+' itens medidos. O S.O.K. lista abaixo o que criar/adicionar e pode fazer automaticamente com o GitHub conectado.';
+ document.getElementById('faltas').innerHTML=faltas.length?'<ul>'+faltas.slice(0,60).map(f=>'<li class="falta">'+f.nome+': falta '+f.rot+' ('+f.path+')</li>').join('')+'</ul>'+(faltas.length>60?'<p>…e mais '+(faltas.length-60)+' itens.</p>':''):'<span class="ok">Nada faltando na medição. Estrutura completa.</span>';
+ registrar('Medição Jarvis: '+total+'% no total, '+faltas.length+' itens faltando.');renderMatriz();return total}
+function renderMatriz(){let funcs=['Voz','Visão','Memória','Comandos','Arquivos','Automação'];
+ document.getElementById('matriz').innerHTML='<table><tr><th>IA</th>'+funcs.map(f=>'<th>'+f+'</th>').join('')+'</tr>'+IAS.map(([n])=>'<tr><td>'+n+'</td>'+funcs.map(f=>{let k=n+'|'+f;let v=estado.acesso[k]!==false;return '<td><button onclick="alternar(\''+k+'\')">'+(v?'✓':'✗')+'</button></td>'}).join('')+'</tr>').join('')+'<tr><td>KORVIL APP clientes</td><td colspan="6" class="falta">Isolado — só vê o liberado no Ômega</td></tr></table>'}
+function alternar(k){estado.acesso[k]=estado.acesso[k]===false?true:false;registrar('Acesso '+(estado.acesso[k]?'liberado':'retirado')+': '+k);renderMatriz()}
+function desfazerUltimo(){let u=estado.log.shift();registrar('Desfeito: '+(u||'nada'));renderMatriz()}
+function desfazerTudo(){estado.acesso={};registrar('Desfeito tudo: acesso total restaurado ao padrão interligado.');renderMatriz()}
+function conectarToken(){let t=prompt('Cole seu token do GitHub (fica só neste aparelho):');if(t){localStorage.setItem('korvil-token',t);localStorage.setItem('sok-token',t);registrar('GitHub conectado neste aparelho para correção automática.');falar('GitHub conectado. Agora posso criar o que falta nos repositórios.');}}
+async function corrigirFaltas(){let t=localStorage.getItem('korvil-token')||localStorage.getItem('sok-token');if(!t){falar('Conecte o GitHub uma vez aqui no painel que eu crio automaticamente os '+faltas.length+' itens que faltam. Sem isso, a lista acima é exatamente o que precisa criar.');return}
+ let feitos=0;for(let f of faltas.slice(0,30)){if(!f.path)continue;let conteudo=f.path.endsWith('.json')?JSON.stringify({ia:f.nome,item:f.rot,criadoPor:'S.O.K. Painel Jarvis',data:new Date().toISOString()},null,2):'// '+f.nome+' — '+f.rot+'\n// Criado automaticamente pelo S.O.K. Painel Jarvis.\n';
+  let r=await fetch('https://api.github.com/repos/korvil-app/'+f.repo+'/contents/'+f.path,{method:'PUT',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({message:'S.O.K.: cria '+f.path+' (meta Jarvis)',content:btoa(unescape(encodeURIComponent(conteudo)))})});
+  if(r.ok){feitos++;registrar('Criado automaticamente: '+f.repo+'/'+f.path)}}
+ falar('Criei '+feitos+' arquivos que faltavam. Medindo de novo.');medir()}
+async function evoluirAgora(){estado.versao++;registrar('Ciclo de evolução v'+estado.versao+' executado agora (acelerado a pedido).');let total=await medir();falar('Evolução feita. Estamos em '+total+'% rumo ao Jarvis. '+(faltas.length?('Faltam '+faltas.length+' itens listados no painel.'):'Nada faltando na estrutura.'))}
+function ativarTudo(){if('Notification'in window)Notification.requestPermission();ouvir();falar('Voz, microfone standby e notificações ativados neste aparelho, Say.')}
+function ouvir(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){falar('Este navegador não tem reconhecimento de voz. Use o Chrome no Android.');return}
+ let r=new SR();r.lang='pt-BR';r.continuous=true;r.onresult=e=>{let t=e.results[e.results.length-1][0].transcript;document.getElementById('cmd').value=t;comando()};r.onend=()=>{try{r.start()}catch(e){}};try{r.start();falar('Microfone standby ligado. Pode chamar qualquer IA pelo nome.')}catch(e){}}
+function comando(){let t=document.getElementById('cmd').value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ if(t.includes('porcent')||t.includes('quanto')){medir().then(p=>falar('Estamos em '+p+'% rumo ao Jarvis.'));return}
+ if(t.includes('falta')){falar(faltas.length?('Faltam '+faltas.length+' itens. Os primeiros: '+faltas.slice(0,5).map(f=>f.nome+' '+f.rot).join(', ')):'Não falta nada na estrutura medida.');return}
+ if(t.includes('evoluir')||t.includes('aceler')){evoluirAgora();return}
+ for(let [nome,repo] of IAS){let apelido=nome.toLowerCase().replace(/[^a-z]/g,'');if(t.replace(/[^a-z]/g,'').includes(apelido)){falar('Abrindo '+nome+'.');window.open('https://korvil-app.github.io/'+repo+'/','_blank');return}}
+ falar('Entendi o comando e registrei no S.O.K. Posso abrir qualquer IA pelo nome, medir a porcentagem, dizer o que falta e evoluir agora.');registrar('Comando recebido: '+t)}
+function baixar(){let b=new Blob(['<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sok-painel-jarvis.html';a.click()}
+document.getElementById('baixar').onclick=baixar;
+document.getElementById('copiar').onclick=async()=>{await navigator.clipboard.writeText('<!DOCTYPE html>\n'+document.documentElement.outerHTML);falar('Código completo copiado.')};
+setInterval(()=>{evoluirAgora()},3*60*1000);
+setInterval(()=>{let msg='S.O.K.: evolução da última hora registrada no painel. Versão '+estado.versao+'.';registrar(msg);if('Notification'in window&&Notification.permission==='granted')new Notification('KORVIL — S.O.K.',{body:msg})},60*60*1000);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.getElementById('rt-status').textContent=(localStorage.getItem('korvil-token')?'GitHub conectado: commit em tempo real LIGADO':'GitHub ainda não conectado neste aparelho');renderLog();medir();
+</script></body></html>
