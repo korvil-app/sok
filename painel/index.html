@@ -22,6 +22,7 @@
 <div class="row" style="margin-top:10px"><button onclick="desfazerUltimo()">Desfazer última ação</button><button onclick="desfazerTudo()">Desfazer tudo</button></div>
 <p class="mut">Cada mudança fica registrada e pode ser desfeita individual ou tudo de uma vez. KORVIL APP pros clientes nunca entra no acesso total.</p></section>
 
+<section class="card"><h3>Commit em tempo real enquanto usa</h3><p class="mut">Todos os 17 apps já carregam o motor <b>sistema/commit-tempo-real.js</b>: salvam no aparelho na hora e, com o GitHub conectado uma vez aqui, commitam em tempo real no repositório de cada IA em <b>sistema/estado/</b>, com evolução automática a cada 3 minutos. Cada commit é versão nova — desfazer pelo histórico, nada é apagado.</p><div class="row"><button class="prim" onclick="conectarToken()">Conectar GitHub 1 vez (vale pra todos os apps)</button><span class="pill" id="rt-status"></span></div></section>
 <section class="card"><h3>Registro de evolução</h3><div class="log" id="log"></div></section>
 </main>
 <script>
@@ -50,8 +51,8 @@ function renderMatriz(){let funcs=['Voz','Visão','Memória','Comandos','Arquivo
 function alternar(k){estado.acesso[k]=estado.acesso[k]===false?true:false;registrar('Acesso '+(estado.acesso[k]?'liberado':'retirado')+': '+k);renderMatriz()}
 function desfazerUltimo(){let u=estado.log.shift();registrar('Desfeito: '+(u||'nada'));renderMatriz()}
 function desfazerTudo(){estado.acesso={};registrar('Desfeito tudo: acesso total restaurado ao padrão interligado.');renderMatriz()}
-function conectarToken(){let t=prompt('Cole seu token do GitHub (fica só neste aparelho):');if(t){localStorage.setItem('sok-token',t);registrar('GitHub conectado neste aparelho para correção automática.');falar('GitHub conectado. Agora posso criar o que falta nos repositórios.');}}
-async function corrigirFaltas(){let t=localStorage.getItem('sok-token');if(!t){falar('Conecte o GitHub uma vez aqui no painel que eu crio automaticamente os '+faltas.length+' itens que faltam. Sem isso, a lista acima é exatamente o que precisa criar.');return}
+function conectarToken(){let t=prompt('Cole seu token do GitHub (fica só neste aparelho):');if(t){localStorage.setItem('korvil-token',t);localStorage.setItem('sok-token',t);registrar('GitHub conectado neste aparelho para correção automática.');falar('GitHub conectado. Agora posso criar o que falta nos repositórios.');}}
+async function corrigirFaltas(){let t=localStorage.getItem('korvil-token')||localStorage.getItem('sok-token');if(!t){falar('Conecte o GitHub uma vez aqui no painel que eu crio automaticamente os '+faltas.length+' itens que faltam. Sem isso, a lista acima é exatamente o que precisa criar.');return}
  let feitos=0;for(let f of faltas.slice(0,30)){if(!f.path)continue;let conteudo=f.path.endsWith('.json')?JSON.stringify({ia:f.nome,item:f.rot,criadoPor:'S.O.K. Painel Jarvis',data:new Date().toISOString()},null,2):'// '+f.nome+' — '+f.rot+'\n// Criado automaticamente pelo S.O.K. Painel Jarvis.\n';
   let r=await fetch('https://api.github.com/repos/korvil-app/'+f.repo+'/contents/'+f.path,{method:'PUT',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({message:'S.O.K.: cria '+f.path+' (meta Jarvis)',content:btoa(unescape(encodeURIComponent(conteudo)))})});
   if(r.ok){feitos++;registrar('Criado automaticamente: '+f.repo+'/'+f.path)}}
@@ -72,5 +73,5 @@ document.getElementById('copiar').onclick=async()=>{await navigator.clipboard.wr
 setInterval(()=>{evoluirAgora()},3*60*1000);
 setInterval(()=>{let msg='S.O.K.: evolução da última hora registrada no painel. Versão '+estado.versao+'.';registrar(msg);if('Notification'in window&&Notification.permission==='granted')new Notification('KORVIL — S.O.K.',{body:msg})},60*60*1000);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
-renderLog();medir();
+document.getElementById('rt-status').textContent=(localStorage.getItem('korvil-token')?'GitHub conectado: commit em tempo real LIGADO':'GitHub ainda não conectado neste aparelho');renderLog();medir();
 </script></body></html>
