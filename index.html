@@ -56,6 +56,14 @@ footer a{color:#38bdf8}
   .tela3 .menu,.tela3 .meio{border-right:none;border-bottom:1px solid #1e293b}
 }
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#050b14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="S.O.K.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 </head>
 <body>
 <header>
@@ -200,5 +208,6 @@ footer a{color:#38bdf8}
   inp.addEventListener('keydown',function(e){if(e.key==='Enter'){answer(inp.value);inp.value='';}});
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>

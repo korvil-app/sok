@@ -1,0 +1,20 @@
+{
+  "name": "S.O.K. — Sistema Operacional KORVIL",
+  "short_name": "S.O.K.",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#050b14",
+  "background_color": "#050b14",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
