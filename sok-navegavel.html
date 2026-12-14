@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Remix — S.O.K. Navegável</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --bg:#eef1f6; --bg2:#e2e8f2; --panel:#ffffff; --panel2:#f4f6fb;
+        --ink:#101828; --ink2:#475467; --line:#d3dae6;
+        --accent:#0e7c86; --accent2:#2563eb; --accent-soft:#e0f2f4;
+        --kai:#7c3aed; --kbd:#2563eb; --kor:#059669;
+        --warn:#b45309; --ok:#067647; --danger:#b42318;
+        --tree-bg:#0d1526; --tree-ink:#dbe4f5; --tree-dim:#8fa3c4;
+        --shadow:0 10px 30px rgba(16,24,40,.10);
+        --radius:14px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#070c16; --bg2:#0a1220; --panel:#0e1728; --panel2:#111d33;
+          --ink:#e8eefb; --ink2:#9db0cf; --line:#22334f;
+          --accent:#2dd4ee; --accent2:#6ea8ff; --accent-soft:#0d2b3a;
+          --kai:#a78bfa; --kbd:#6ea8ff; --kor:#34d399;
+          --warn:#fbbf24; --ok:#34d399; --danger:#f87171;
+          --tree-bg:#0a1120; --tree-ink:#dbe4f5; --tree-dim:#7e93b5;
+          --shadow:0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html,body{ height:100%; }
+      body{
+        margin:0; font-family:"Manrope",system-ui,sans-serif; color:var(--ink);
+        background:
+          radial-gradient(900px 480px at 85% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
+          radial-gradient(700px 420px at -10% 110%, color-mix(in srgb, var(--kai) 12%, transparent), transparent 60%),
+          linear-gradient(180deg, var(--bg), var(--bg2));
+        display:flex; flex-direction:column; min-height:100dvh;
+      }
+      .mono{ font-family:"JetBrains Mono",ui-monospace,monospace; }
+
+      /* ---------- Top bar (réplica da TopBar do app) ---------- */
+      header.topbar{
+        display:flex; align-items:center; gap:.65rem; flex-wrap:wrap;
+        padding:.55rem .9rem; background:color-mix(in srgb, var(--panel) 88%, transparent);
+        border-bottom:1px solid var(--line); backdrop-filter:blur(10px);
+        position:sticky; top:0; z-index:40;
+      }
+      .brand{ display:flex; align-items:center; gap:.6rem; min-width:0; }
+      .orb{
+        width:42px; height:42px; border-radius:50%; flex:0 0 auto; position:relative;
+        background:radial-gradient(circle at 35% 30%, #67e8f9, #0e7c86 55%, #164e63);
+        box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
+        display:grid; place-items:center; color:#fff;
+      }
+      .orb::after{ content:""; position:absolute; inset:-6px; border-radius:50%; border:1px dashed color-mix(in srgb, var(--accent) 60%, transparent); animation:spin 14s linear infinite; }
+      @keyframes spin{ to{ transform:rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce){ .orb::after{ animation:none; } }
+      .brand h1{ font-size:1.02rem; margin:0; letter-spacing:.01em; white-space:nowrap; }
+      .brand small{ display:block; color:var(--ink2); font-size:.72rem; font-weight:600; }
+      .brand small a{ color:var(--accent2); text-decoration:none; }
+      .top-actions{ margin-left:auto; display:flex; gap:.45rem; flex-wrap:wrap; }
+      .tbtn{
+        border:1px solid var(--line); background:var(--panel); color:var(--ink);
+        border-radius:999px; padding:.42rem .8rem; font:600 .8rem "Manrope",sans-serif;
+        cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; min-height:2.25rem;
+      }
+      .tbtn:hover{ border-color:var(--accent); color:var(--accent); }
+      .tbtn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+      @media (prefers-color-scheme: dark){ .tbtn.primary{ color:#04222b; } }
+
+      /* ---------- Abas principais ---------- */
+      nav.tabs{
+        display:flex; gap:.4rem; padding:.5rem .9rem 0; flex-wrap:wrap;
+      }
+      .tab{
+        border:1px solid var(--line); border-bottom:none; background:color-mix(in srgb, var(--panel) 65%, transparent);
+        color:var(--ink2); font:700 .86rem "Manrope",sans-serif; cursor:pointer;
+        padding:.55rem 1rem; border-radius:12px 12px 0 0; min-height:2.5rem;
+        display:inline-flex; align-items:center; gap:.45rem;
+      }
+      .tab[aria-selected="true"]{ background:var(--panel); color:var(--accent); box-shadow:inset 0 2px 0 var(--accent); }
+      .more-wrap{ position:relative; }
+      .more-menu{
+        position:absolute; right:0; top:calc(100% + 6px); z-index:60; min-width:250px;
+        background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow);
+        padding:.4rem; display:none;
+      }
+      .more-menu.open{ display:block; }
+      .more-menu button{
+        display:flex; width:100%; align-items:center; gap:.55rem; text-align:left;
+        background:none; border:none; color:var(--ink); font:600 .86rem "Manrope",sans-serif;
+        padding:.55rem .6rem; border-radius:8px; cursor:pointer; min-height:2.5rem;
+      }
+      .more-menu button:hover{ background:var(--panel2); color:var(--accent); }
+
+      /* ---------- Layout ---------- */
+      .layout{
+        flex:1; display:grid; grid-template-columns:320px 1fr; gap:0;
+        border-top:1px solid var(--line); min-height:0;
+      }
+      aside.tree{
+        background:var(--tree-bg); color:var(--tree-ink); overflow:auto;
+        border-right:1px solid var(--line); padding:.8rem .7rem 1.2rem;
+      }
+      .tree-head{ padding:.2rem .35rem .7rem; border-bottom:1px solid rgba(255,255,255,.09); margin-bottom:.6rem; }
+      .tree-head .repo{ font:700 .92rem "JetBrains Mono",monospace; color:#fff; word-break:break-all; }
+      .tree-head .repo span{ color:var(--accent); }
+      .tree-meta{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.5rem; }
+      .chip{
+        font:600 .68rem "JetBrains Mono",monospace; color:var(--tree-dim);
+        border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:.18rem .55rem;
+      }
+      .chip b{ color:#fff; font-weight:600; }
+      .tree a.ghlink{ color:var(--accent); font-size:.75rem; font-weight:700; text-decoration:none; }
+      ul.tlist{ list-style:none; margin:0; padding:0; }
+      ul.tlist ul{ list-style:none; margin:0; padding-left:1.05rem; border-left:1px dashed rgba(255,255,255,.12); }
+      .tnode{ margin:.08rem 0; }
+      .trow{
+        display:flex; align-items:center; gap:.45rem; width:100%; text-align:left;
+        background:none; border:none; color:var(--tree-ink); cursor:pointer;
+        font:500 .8rem "JetBrains Mono",monospace; padding:.34rem .4rem; border-radius:7px; min-height:2rem;
+      }
+      .trow:hover{ background:rgba(255,255,255,.07); }
+      .trow.sel{ background:rgba(45,212,238,.16); color:#fff; }
+      .trow .ic{ flex:0 0 auto; display:inline-flex; }
+      .trow .nm{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .trow .go{ margin-left:auto; font-size:.62rem; color:var(--accent); font-weight:700; letter-spacing:.04em; }
+      .kids{ display:none; }
+      .kids.open{ display:block; }
+      .caret{ transition:transform .15s; color:var(--tree-dim); display:inline-flex; }
+      .trow[aria-expanded="true"] .caret{ transform:rotate(90deg); }
+
+      main.stage{ overflow:auto; padding:1rem clamp(.7rem, 2.5vw, 1.6rem) 2rem; min-width:0; }
+      .fileinfo{
+        display:none; align-items:flex-start; gap:.7rem; flex-wrap:wrap;
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        padding:.7rem .9rem; margin-bottom:1rem; box-shadow:var(--shadow);
+      }
+      .fileinfo.show{ display:flex; }
+      .fileinfo .fp{ font:600 .82rem "JetBrains Mono",monospace; color:var(--accent2); word-break:break-all; }
+      .fileinfo p{ margin:.15rem 0 0; color:var(--ink2); font-size:.85rem; flex:1 1 260px; }
+      .fileinfo a{ color:var(--accent2); font-weight:700; font-size:.8rem; text-decoration:none; white-space:nowrap; }
+
+      .screen{ display:none; animation:fadein .25s ease; }
+      .screen.active{ display:block; }
+      @keyframes fadein{ from{ opacity:0; transform:translateY(4px);} to{ opacity:1; transform:none;} }
+      @media (prefers-reduced-motion: reduce){ .screen{ animation:none; } }
+      .screen h2{ font-size:1.45rem; margin:.1rem 0 .3rem; letter-spacing:-.01em; }
+      .screen .sub{ color:var(--ink2); margin:0 0 1.1rem; max-width:65ch; font-size:.94rem; line-height:1.5; }
+      .grid{ display:grid; gap:.9rem; }
+      .grid.c2{ grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); }
+      .grid.c3{ grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
+      .card{
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        padding:1rem; box-shadow:var(--shadow);
+      }
+      .card h3{ margin:.1rem 0 .4rem; font-size:1rem; display:flex; align-items:center; gap:.5rem; }
+      .card p{ margin:.25rem 0; color:var(--ink2); font-size:.88rem; line-height:1.55; }
+      .tag{
+        display:inline-block; font:700 .66rem "JetBrains Mono",monospace; letter-spacing:.05em;
+        padding:.16rem .5rem; border-radius:999px; background:var(--accent-soft); color:var(--accent);
+        text-transform:uppercase;
+      }
+      .tag.kai{ background:color-mix(in srgb, var(--kai) 15%, transparent); color:var(--kai); }
+      .tag.kbd{ background:color-mix(in srgb, var(--kbd) 14%, transparent); color:var(--kbd); }
+      .tag.kor{ background:color-mix(in srgb, var(--kor) 14%, transparent); color:var(--kor); }
+      .btn{
+        border:1px solid var(--line); background:var(--panel); color:var(--ink);
+        border-radius:10px; padding:.5rem .95rem; font:700 .85rem "Manrope",sans-serif;
+        cursor:pointer; min-height:2.5rem; display:inline-flex; align-items:center; gap:.45rem;
+      }
+      .btn:hover{ border-color:var(--accent); color:var(--accent); }
+      .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+      @media (prefers-color-scheme: dark){ .btn.primary{ color:#04222b; } }
+      .btn:disabled{ opacity:.55; cursor:default; }
+      .mono-list{ font:500 .8rem "JetBrains Mono",monospace; color:var(--ink2); line-height:1.9; word-break:break-all; }
+      .stat{ font-size:1.7rem; font-weight:800; letter-spacing:-.02em; }
+      .stat small{ font-size:.8rem; color:var(--ink2); font-weight:600; }
+      .note{
+        border:1px dashed var(--line); border-radius:var(--radius); padding:.8rem 1rem;
+        color:var(--ink2); font-size:.88rem; line-height:1.55; background:var(--panel2);
+      }
+      .note b{ color:var(--ink); }
+
+      /* ---------- Chat do Kai ---------- */
+      .chatbox{
+        background:var(--panel); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow);
+        display:flex; flex-direction:column; overflow:hidden; max-width:860px;
+      }
+      .chat-head{ display:flex; align-items:center; gap:.7rem; padding:.7rem 1rem; border-bottom:1px solid var(--line); background:var(--panel2); }
+      .chat-head .orb{ width:36px; height:36px; }
+      .chat-head b{ font-size:.95rem; }
+      .chat-head small{ display:block; color:var(--ok); font-weight:700; font-size:.72rem; }
+      .feed{ padding:1rem; display:flex; flex-direction:column; gap:.7rem; min-height:300px; max-height:52vh; overflow:auto; }
+      .msg{ max-width:82%; padding:.65rem .85rem; border-radius:14px; font-size:.92rem; line-height:1.5; }
+      .msg.kai{ background:var(--accent-soft); border-bottom-left-radius:4px; align-self:flex-start; }
+      .msg.user{ background:var(--accent2); color:#fff; border-bottom-right-radius:4px; align-self:flex-end; }
+      .msg small{ display:block; font-size:.68rem; font-weight:800; letter-spacing:.05em; opacity:.75; margin-bottom:.2rem; text-transform:uppercase; }
+      .composer{ display:flex; gap:.5rem; padding:.7rem; border-top:1px solid var(--line); background:var(--panel2); }
+      .composer input{
+        flex:1; border:1px solid var(--line); border-radius:999px; padding:.55rem 1rem;
+        font:500 .92rem "Manrope",sans-serif; background:var(--panel); color:var(--ink); min-height:2.6rem; min-width:0;
+      }
+      .composer .btn{ border-radius:999px; }
+      .quickrow{ display:flex; gap:.45rem; flex-wrap:wrap; padding:0 .7rem .7rem; background:var(--panel2); }
+      .qbtn{
+        border:1px solid var(--line); background:var(--panel); color:var(--ink2);
+        border-radius:999px; padding:.35rem .75rem; font:600 .78rem "Manrope",sans-serif; cursor:pointer; min-height:2.25rem;
+      }
+      .qbtn:hover{ color:var(--accent); border-color:var(--accent); }
+
+      /* ---------- Trinity ---------- */
+      .tri-col{ border-top:4px solid var(--line); }
+      .tri-col.kai{ border-top-color:var(--kai); } .tri-col.kbd{ border-top-color:var(--kbd); } .tri-col.kor{ border-top-color:var(--kor); }
+      .flowline{ display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin:0 0 1.1rem; }
+      .flowstep{
+        background:var(--panel); border:1px solid var(--line); border-radius:999px;
+        padding:.45rem .95rem; font-weight:800; font-size:.85rem;
+      }
+      .flowarrow{ color:var(--accent); font-weight:800; }
+
+      /* ---------- Lab holográfico ---------- */
+      .holo{
+        position:relative; border-radius:18px; overflow:hidden; min-height:300px;
+        background:radial-gradient(600px 300px at 50% 0%, rgba(45,212,238,.20), transparent 65%), linear-gradient(180deg,#0a1626,#0a1120);
+        border:1px solid #22334f; color:#dbeafe; display:grid; place-items:center; padding:2rem 1rem;
+      }
+      .holo .rings{ position:relative; width:190px; height:190px; }
+      .holo .ring{ position:absolute; inset:0; border-radius:50%; border:1px solid rgba(103,232,249,.55); }
+      .holo .ring.r2{ inset:26px; border-style:dashed; animation:spin 18s linear infinite; }
+      .holo .ring.r3{ inset:56px; border-color:rgba(167,139,250,.6); animation:spin 10s linear infinite reverse; }
+      @media (prefers-reduced-motion: reduce){ .holo .ring{ animation:none; } }
+      .holo .core{
+        position:absolute; inset:76px; border-radius:50%;
+        background:radial-gradient(circle at 35% 30%, #a5f3fc, #0e7490 70%);
+        display:grid; place-items:center; color:#fff; box-shadow:0 0 34px rgba(45,212,238,.65);
+      }
+      .holo figcaption{ text-align:center; margin-top:1rem; color:#9db0cf; font-size:.85rem; max-width:52ch; }
+
+      /* ---------- Galeria ---------- */
+      .folder-card{ cursor:pointer; text-align:left; width:100%; font:inherit; color:inherit; }
+      .folder-card:hover{ border-color:var(--accent); }
+      .folder-ic{ color:var(--warn); display:inline-flex; }
+      .empty{ color:var(--ink2); font-size:.88rem; border-top:1px dashed var(--line); margin-top:.7rem; padding-top:.6rem; }
+
+      /* ---------- Scanner ---------- */
+      .scanview{
+        background:#05090f; border-radius:16px; overflow:hidden; position:relative; min-height:280px;
+        display:grid; place-items:center; border:1px solid var(--line);
+      }
+      .scanview video{ width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+      .scanview .scan-msg{ color:#cbd5e1; text-align:center; padding:2rem 1rem; font-size:.92rem; position:relative; z-index:2; }
+      .scan-frame{
+        position:absolute; width:min(62%,300px); aspect-ratio:1; border:2px solid rgba(45,212,238,.85);
+        border-radius:14px; z-index:2; pointer-events:none; display:none;
+      }
+      .scanview.live .scan-frame{ display:block; }
+
+      /* ---------- Formulários ---------- */
+      label.f{ display:block; font-weight:700; font-size:.85rem; margin:.8rem 0 .3rem; }
+      select.inp, input.inp{
+        width:100%; border:1px solid var(--line); border-radius:10px; padding:.55rem .8rem;
+        font:500 .92rem "Manrope",sans-serif; background:var(--panel); color:var(--ink); min-height:2.6rem;
+      }
+      .switchrow{ display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.7rem 0; border-bottom:1px dashed var(--line); }
+      .switchrow p{ margin:0; }
+      .switchrow small{ color:var(--ink2); display:block; margin-top:.15rem; }
+      .switch{ position:relative; width:52px; height:30px; flex:0 0 auto; }
+      .switch input{ position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; min-height:0; }
+      .switch .tr{ position:absolute; inset:0; border-radius:999px; background:var(--line); transition:.15s; pointer-events:none; }
+      .switch .tr::after{ content:""; position:absolute; width:24px; height:24px; border-radius:50%; background:#fff; top:3px; left:3px; transition:.15s; box-shadow:0 1px 4px rgba(0,0,0,.3); }
+      .switch input:checked + .tr{ background:var(--accent); }
+      .switch input:checked + .tr::after{ left:25px; }
+      .switch input:focus-visible + .tr{ outline:2px solid var(--accent2); outline-offset:2px; }
+
+      .tree-toggle{ display:none; }
+      footer.foot{ padding:.8rem .9rem 1.4rem; color:var(--ink2); font-size:.78rem; text-align:center; }
+
+      @media (max-width: 860px){
+        .layout{ grid-template-columns:1fr; }
+        aside.tree{ display:none; border-right:none; border-bottom:1px solid var(--line); max-height:60vh; }
+        aside.tree.open{ display:block; }
+        .tree-toggle{
+          display:inline-flex; margin:.6rem .9rem 0;
+        }
+        .brand small{ display:none; }
+        .msg{ max-width:94%; }
+        nav.tabs{ padding-top:.45rem; }
+        .tab{ padding:.5rem .7rem; font-size:.8rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="orb" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7l4 3-6.5-4.5A8 8 0 1 0 3.4 18Z"/><path d="m9 15-2.5 5L9 21l3-1.5"/></svg>
+        </div>
+        <h1>S.O.K. <small>repositório <a href="https://github.com/korvil-app/Remix-" target="_blank" rel="noopener">korvil-app/Remix-</a> · navegação pelas telas reais do app</small></h1>
+      </div>
+      <div class="top-actions">
+        <button class="tbtn" type="button" data-goto="versoes">Histórico de versões</button>
+        <button class="tbtn" type="button" data-goto="config">Configurações</button>
+        <button class="tbtn primary" type="button" data-goto="instalar">Instalar como app</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Abas do aplicativo">
+      <button class="tab" role="tab" aria-selected="true" data-goto="conversa">Conversa</button>
+      <button class="tab" role="tab" aria-selected="false" data-goto="agentes">Agentes IA</button>
+      <button class="tab" role="tab" aria-selected="false" data-goto="dashboard">Dashboard</button>
+      <button class="tab" role="tab" aria-selected="false" data-goto="criacoes">Criações</button>
+      <button class="tab" role="tab" aria-selected="false" data-goto="fonte">Fonte S.O.K</button>
+      <div class="more-wrap">
+        <button class="tab" type="button" id="moreBtn" aria-haspopup="true" aria-expanded="false">Mais telas ▾</button>
+        <div class="more-menu" id="moreMenu" role="menu">
+          <button type="button" data-goto="trinity">Trinity Workspace</button>
+          <button type="button" data-goto="lab">Laboratório Holográfico</button>
+          <button type="button" data-goto="scanner">Scanner</button>
+          <button type="button" data-goto="cgm">Comandos de Gesto de Mão (CGM)</button>
+          <button type="button" data-goto="conectores">Conectores</button>
+          <button type="button" data-goto="kai">Personalizar o Kai</button>
+          <button type="button" data-goto="versoes">Histórico de versões</button>
+          <button type="button" data-goto="instalar">Instalar como app</button>
+          <button type="button" data-goto="config">Configurações</button>
+        </div>
+      </div>
+    </nav>
+
+    <button class="tbtn tree-toggle" type="button" id="treeToggle" aria-expanded="false">Arquivos do repositório</button>
+
+    <div class="layout">
+      <aside class="tree" id="treePanel" aria-label="Árvore de arquivos do repositório Remix-">
+        <div class="tree-head">
+          <div class="repo">korvil-app / <span>Remix-</span></div>
+          <div class="tree-meta">
+            <span class="chip">branch <b>main</b></span>
+            <span class="chip">React + Vite + TypeScript</span>
+            <span class="chip">servidor Node</span>
+          </div>
+          <p style="margin:.55rem 0 0"><a class="ghlink" href="https://github.com/korvil-app/Remix-" target="_blank" rel="noopener">Abrir o repositório no GitHub ↗</a></p>
+          <p style="margin:.45rem 0 0; color:var(--tree-dim); font-size:.76rem; line-height:1.5">Toque numa pasta para abrir. Toque num arquivo para ver o que ele é; arquivos com <b style="color:var(--accent)">TELA</b> abrem a tela correspondente aqui ao lado.</p>
+        </div>
+        <ul class="tlist" id="treeRoot"></ul>
+      </aside>
+
+      <main class="stage">
+        <div class="fileinfo" id="fileInfo" role="status">
+          <div>
+            <div class="fp" id="fiPath"></div>
+            <p id="fiDesc"></p>
+          </div>
+          <a id="fiLink" href="https://github.com/korvil-app/Remix-" target="_blank" rel="noopener">Ver no GitHub ↗</a>
+        </div>
+
+        <!-- ============ CONVERSA (chat do Kai) ============ -->
+        <section class="screen active" data-screen="conversa" aria-label="Conversa com o Kai">
+          <h2>Conversa</h2>
+          <p class="sub">O chat do Kai — o mesmo chat em todas as telas do S.O.K. No app real ele conversa, cria, executa e, no S.O.K., também funciona como terminal. Aqui você navega por ele e pelos atalhos abaixo.</p>
+          <div class="chatbox">
+            <div class="chat-head">
+              <div class="orb" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7l4 3-6.5-4.5A8 8 0 1 0 3.4 18Z"/><path d="m9 15-2.5 5L9 21l3-1.5"/></svg>
+              </div>
+              <div><b>Kai · K-A.I</b><small>online — Arquiteto</small></div>
+            </div>
+            <div class="feed" id="chatFeed">
+              <div class="msg kai"><small>Kai</small>Oi, criador. Este é o repositório <b>Remix-</b>, o S.O.K. completo: chat, agentes, Trindade, laboratório, galeria, scanner e gestos. Escreve o que você quer ver, ou usa os atalhos abaixo, que eu te levo à tela.</div>
+              <div class="msg kai"><small>Kai</small>À esquerda está a árvore de arquivos real do repositório, igual ao GitHub. Arquivo com o selo TELA abre a tela dele aqui.</div>
+            </div>
+            <div class="quickrow">
+              <button class="qbtn" type="button" data-goto="trinity">Abrir Trinity Workspace</button>
+              <button class="qbtn" type="button" data-goto="lab">Laboratório Holográfico</button>
+              <button class="qbtn" type="button" data-goto="scanner">Scanner</button>
+              <button class="qbtn" type="button" data-goto="cgm">Gestos de mão (CGM)</button>
+              <button class="qbtn" type="button" data-goto="conectores">Conectores</button>
+            </div>
+            <form class="composer" id="chatForm">
+              <input id="chatInput" type="text" placeholder="Fale com o Kai… (ex.: abre os agentes)" autocomplete="off" aria-label="Mensagem para o Kai" />
+              <button class="btn" type="button" id="micBtn" aria-label="Falar por voz"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>
+              <button class="btn primary" type="submit">Enviar</button>
+            </form>
+          </div>
+          <p class="note" style="margin-top:1rem">O botão de microfone usa o reconhecimento de voz do próprio navegador, quando ele oferece. A palavra de ativação do Kai no projeto é <b>“Kai”</b>: ele responde, espera você terminar de falar e executa.</p>
+        </section>
+
+        <!-- ============ AGENTES IA ============ -->
+        <section class="screen" data-screen="agentes" aria-label="Agentes IA">
+          <h2>Agentes IA</h2>
+          <p class="sub">Os 7 módulos de agentes reais do projeto, gravados em <span class="mono">.sok-agent-modules.json</span> na raiz do Remix-. Cada um tem categoria, comando de disparo e alvo (S.O.K., K-AI APP ou os dois).</p>
+          <div class="grid c2" id="agentGrid"></div>
+          <p class="note" style="margin-top:1rem">Estes módulos são executados pelo motor <span class="mono">sok/agentsCore.ts</span> e pelo executor <span class="mono">sok/agentRunnerServer.ts</span> no app real. Aqui eles estão listados para navegação, com os dados exatos do arquivo do repositório.</p>
+        </section>
+
+        <!-- ============ DASHBOARD ============ -->
+        <section class="screen" data-screen="dashboard" aria-label="Dashboard">
+          <h2>Dashboard</h2>
+          <p class="sub">A visão geral do sistema (tela <span class="mono">SokDashboardView.tsx</span>): o que existe de verdade dentro do repositório Remix-, contado da árvore de arquivos.</p>
+          <div class="grid c3">
+            <div class="card"><p class="stat">22 <small>arquivos</small></p><h3>Motores em sok/</h3><p>Trindade, agentes, laboratório, scanner, voz, gestos, conectores, memória e dicionário de linguagens.</p></div>
+            <div class="card"><p class="stat">27 <small>arquivos</small></p><h3>Componentes em sok-app/components/</h3><p>Todas as telas do app: chat, agentes, dashboard, galeria, laboratório, scanner, CGM, conectores e modais.</p></div>
+            <div class="card"><p class="stat">4 <small>hooks</small></p><h3>sok-app/hooks/</h3><p>Gestos de mão, voz e fala, status online e instalação PWA.</p></div>
+            <div class="card"><p class="stat">3 <small>papéis</small></p><h3>Trindade ativa</h3><p>K-A.I Arquiteto, K-B.D Engenheiro e K-O.R Construtor, coordenados pelo <span class="mono">sok/trinityEngine.ts</span>.</p><button class="btn" type="button" data-goto="trinity" style="margin-top:.5rem">Abrir Trinity Workspace</button></div>
+            <div class="card"><p class="stat">7 <small>módulos</small></p><h3>Agentes configurados</h3><p>Módulos reais em <span class="mono">.sok-agent-modules.json</span>, todos ativados.</p><button class="btn" type="button" data-goto="agentes" style="margin-top:.5rem">Ver agentes</button></div>
+            <div class="card"><p class="stat">1 <small>versão</small></p><h3>Histórico de versões</h3><p>Registro em <span class="mono">.sok-versions.json</span>: backup automático antes das ações dos agentes.</p><button class="btn" type="button" data-goto="versoes" style="margin-top:.5rem">Ver versões</button></div>
+          </div>
+          <div class="card" style="margin-top:.9rem">
+            <h3>Fluxo do sistema</h3>
+            <div class="flowline" style="margin:.6rem 0 0">
+              <span class="flowstep">Alfa · KORVIL (ideias)</span><span class="flowarrow">→</span>
+              <span class="flowstep">Trindade (K-A.I · K-B.D · K-O.R)</span><span class="flowarrow">→</span>
+              <span class="flowstep">Ômega · Forja (gera e instala)</span>
+            </div>
+            <p style="margin-top:.6rem">O S.O.K. é o sistema operacional que lê o Alfa e organiza códigos e prompts; as IAs vivem dentro dele. A Forja é o Ômega, a máquina final que gera e instala as criações.</p>
+          </div>
+        </section>
+
+        <!-- ============ CRIAÇÕES ============ -->
+        <section class="screen" data-screen="criacoes" aria-label="Galeria de criações">
+          <h2>Criações</h2>
+          <p class="sub">A Galeria de Criações (tela <span class="mono">CreationsGallery.tsx</span>), organizada nas pastas reais do projeto. No repositório, a pasta <span class="mono">creations/</span> guarda o <span class="mono">manifest.json</span> das criações geradas.</p>
+          <div class="grid c2" id="galleryGrid"></div>
+          <p class="note" style="margin-top:1rem">As criações aparecem aqui quando são geradas dentro do app (pela conversa com o Kai, pelo Laboratório ou pela Trindade). Nesta página de navegação as pastas estão vazias — nada foi inventado para preenchê-las.</p>
+        </section>
+
+        <!-- ============ FONTE S.O.K ============ -->
+        <section class="screen" data-screen="fonte" aria-label="Fonte S.O.K — Trindade">
+          <h2>Fonte S.O.K <span class="tag" style="vertical-align:middle">Trindade</span></h2>
+          <p class="sub">A tela <span class="mono">SystemSourceView.tsx</span>: a fonte do sistema, onde a Trindade trabalha sobre os motores de <span class="mono">sok/</span>.</p>
+          <div class="grid c3">
+            <div class="card tri-col kai"><span class="tag kai">K-A.I</span><h3 style="margin-top:.5rem">Kai · Arquiteto</h3><p>Pega as ideias e melhora. É a face de todas as IAs juntas, o assistente inteligente: conversa, entende o que foi mostrado e decide o próximo passo.</p></div>
+            <div class="card tri-col kbd"><span class="tag kbd">K-B.D</span><h3 style="margin-top:.5rem">KBD · Engenheiro</h3><p>KORVIL Banco de Dados, a super base SQL: monta as lógicas e sustenta os dados do que foi visto, escaneado e criado.</p></div>
+            <div class="card tri-col kor"><span class="tag kor">K-O.R</span><h3 style="margin-top:.5rem">Core · Construtor</h3><p>Cria já renderizado, como o AI Studio: visual, CSS, layout e estrutura. É o responsável pelas câmeras, pelo scanner e por tudo que é visão.</p></div>
+          </div>
+          <div class="card" style="margin-top:.9rem">
+            <h3>Motores da fonte — pasta sok/</h3>
+            <p class="mono-list">trinityEngine.ts · agentsCore.ts · agentRunnerServer.ts · labEngine.ts · studioEngine.ts · scannerCore.ts · builders.ts · connectors.ts · memory.ts · systemPrompt.ts · voiceCommands.ts · gcmConfig.ts · programmingDictionary.ts · freeModels.ts · pollinations.ts · repoBridge.ts · korvilEcosystem.ts · androidProject.ts · autonomousServer.ts · vaultServer.ts · types.ts · index.ts</p>
+            <button class="btn" type="button" data-goto="trinity" style="margin-top:.6rem">Trabalhar na Trinity Workspace</button>
+          </div>
+        </section>
+
+        <!-- ============ TRINITY WORKSPACE ============ -->
+        <section class="screen" data-screen="trinity" aria-label="Trinity Workspace">
+          <h2>Trinity Workspace</h2>
+          <p class="sub">A tela <span class="mono">SokTrinityWorkspace.tsx</span>: os três papéis trabalhando juntos sobre a mesma criação, do Alfa ao Ômega.</p>
+          <div class="flowline">
+            <span class="flowstep">1 · Ideia no Alfa</span><span class="flowarrow">→</span>
+            <span class="flowstep">2 · Trindade constrói</span><span class="flowarrow">→</span>
+            <span class="flowstep">3 · Forja gera e instala (Ômega)</span>
+          </div>
+          <div class="grid c3">
+            <div class="card tri-col kai"><span class="tag kai">K-A.I · Arquiteto</span><h3 style="margin-top:.5rem">Kai melhora a ideia</h3><p>Recebe a ideia bruta do Alfa, entende a intenção, conversa com o criador e desenha o que vai ser feito.</p><p class="mono-list">motores: agentsCore.ts · systemPrompt.ts · memory.ts</p></div>
+            <div class="card tri-col kbd"><span class="tag kbd">K-B.D · Engenheiro</span><h3 style="margin-top:.5rem">KBD monta a lógica</h3><p>Estrutura dados e regras na super base SQL e sustenta a lógica do que o Scanner e as câmeras enxergam.</p><p class="mono-list">motores: builders.ts · scannerCore.ts · vaultServer.ts</p></div>
+            <div class="card tri-col kor"><span class="tag kor">K-O.R · Construtor</span><h3 style="margin-top:.5rem">Core cria renderizado</h3><p>Constrói a parte visual já renderizada: telas, layout, CSS e estrutura, incluindo o navegador de clonagem de sites.</p><p class="mono-list">motores: studioEngine.ts · repoBridge.ts · androidProject.ts</p></div>
+          </div>
+          <div class="card" style="margin-top:.9rem">
+            <h3>Coordenação</h3>
+            <p>Quem coordena os três é o <span class="mono">sok/trinityEngine.ts</span>. Os agentes chamam uns aos outros pelo mesmo chat do Kai: uma conversa só, em todas as telas. Chamados pelo nome ou pelo título — Arquiteto, Engenheiro, Construtor — eles respondem do mesmo jeito.</p>
+            <button class="btn" type="button" data-goto="conversa" style="margin-top:.5rem">Falar com a Trindade no chat</button>
+          </div>
+        </section>
+
+        <!-- ============ LABORATÓRIO HOLOGRÁFICO ============ -->
+        <section class="screen" data-screen="lab" aria-label="Laboratório Holográfico">
+          <h2>Laboratório Holográfico</h2>
+          <p class="sub">As telas <span class="mono">HolographicLabWorkbench.tsx</span> e <span class="mono">KaiLaboratoryPanel.tsx</span>, com o motor <span class="mono">sok/labEngine.ts</span>: o laboratório dentro do Alfa, onde as criações nascem.</p>
+          <figure class="holo" style="margin:0 0 1rem">
+            <div>
+              <div class="rings" aria-hidden="true">
+                <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
+                <div class="core">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7l4 3-6.5-4.5A8 8 0 1 0 3.4 18Z"/><path d="m9 15-2.5 5L9 21l3-1.5"/></svg>
+                </div>
+              </div>
+              <figcaption>O visor holográfico do laboratório: a criação aparece no centro enquanto é pesquisada, testada e prototipada, antes de seguir para a Trindade.</figcaption>
+            </div>
+          </figure>
+          <div class="grid c2">
+            <div class="card"><h3>O Cientista</h3><p>Pesquisa, experimenta e testa dentro do laboratório do Alfa. É ele quem descobre o que funciona antes de qualquer construção.</p></div>
+            <div class="card"><h3>O Inventor</h3><p>Cria, testa e monta o protótipo a partir do que o Cientista descobriu. O que passa no laboratório segue para a Trindade e, no fim, para a Forja.</p></div>
+          </div>
+        </section>
+
+        <!-- ============ SCANNER ============ -->
+        <section class="screen" data-screen="scanner" aria-label="Scanner">
+          <h2>Scanner</h2>
+          <p class="sub">A tela <span class="mono">ScannerModal.tsx</span>, com o motor <span class="mono">sok/scannerCore.ts</span>: o Kai escaneia o que você mostra e diz o que é, para que serve e como usar. A visão passa pelo K-O.R; a lógica do que foi visto, pelo K-B.D; o entendimento, pelo K-A.I.</p>
+          <div class="scanview" id="scanView">
+            <div class="scan-frame" aria-hidden="true"></div>
+            <video id="scanVideo" playsinline muted></video>
+            <div class="scan-msg" id="scanMsg">A câmera está desligada.<br />Toque em “Ligar câmera” e aceite a permissão para escanear aqui mesmo.</div>
+          </div>
+          <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.8rem">
+            <button class="btn primary" type="button" id="scanStart">Ligar câmera</button>
+            <button class="btn" type="button" id="scanStop" disabled>Desligar câmera</button>
+          </div>
+          <p class="note" style="margin-top:1rem">A câmera funciona neste aparelho, ao vivo. A identificação do que foi escaneado acontece no app real, com os motores do projeto.</p>
+        </section>
+
+        <!-- ============ CGM ============ -->
+        <section class="screen" data-screen="cgm" aria-label="Comandos de Gesto de Mão">
+          <h2>Comandos de Gesto de Mão (CGM)</h2>
+          <p class="sub">As telas <span class="mono">GcmGestureGuide.tsx</span> e <span class="mono">GcmOverlay.tsx</span>, o hook <span class="mono">useHandGestures.ts</span> e a configuração <span class="mono">sok/gcmConfig.ts</span>: comandos por gesto de uma mão ou das duas, junto com a voz.</p>
+          <div class="grid c2">
+            <div class="card"><h3>Gestos de comando</h3><p><b>Clique</b> — juntar indicador e polegar.<br /><b>Segurar</b> — manter o gesto para arrastar e mover telas e objetos.<br /><b>Girar a mão</b> — girar o pulso para alternar e navegar.<br /><b>Apontar e falar</b> — apontar para uma tela ou pasta e dar o comando de voz; a IA sabe para onde você apontou.</p></div>
+            <div class="card"><h3>Privacidade e captura</h3><p><b>Mão fechada ou palma</b> — desliga câmera e microfone na hora.<br /><b>Rolagem e zoom</b> — gestos de deslizar e pinça controlam a tela sem tocar.<br /><b>Foto e gravação</b> — gesto dedicado tira foto ou inicia gravação pelas câmeras.</p></div>
+            <div class="card"><h3>Aprendizado</h3><p><b>Treinar gesto novo</b> — mostre uma vez, o Kai aprende e dá um nome ao gesto.<br />O histórico de gestos fica salvo no Alfa como prompts, e a sincronização é contínua: os gestos funcionam junto com a voz, sem parar para ressincronizar.</p></div>
+            <div class="card"><h3>Câmera certa</h3><p>Correção automática de espelho e de luz: a câmera se mostra do seu ponto de vista, nunca ao contrário. Os gestos também funcionam offline, direto no aparelho.</p></div>
+          </div>
+          <p class="note" style="margin-top:1rem">Para criar um gesto novo no app real, basta dizer: <b>“adicione uma função de comando de gesto de mão”</b> ou <b>“CGM”</b> — ele entra em funcionamento na hora.</p>
+        </section>
+
+        <!-- ============ CONECTORES ============ -->
+        <section class="screen" data-screen="conectores" aria-label="Conectores">
+          <h2>Conectores</h2>
+          <p class="sub">A tela <span class="mono">ConnectorsPanel.tsx</span>, com o motor <span class="mono">sok/connectors.ts</span>: um botão de conexão para cada conta real, sem sair da página do app. A ligação de verdade pede o seu login uma única vez em cada serviço, dentro do app em execução.</p>
+          <div class="grid c3" id="connGrid"></div>
+        </section>
+
+        <!-- ============ PERSONALIZAR O KAI ============ -->
+        <section class="screen" data-screen="kai" aria-label="Personalizar o Kai">
+          <h2>Personalizar o Kai</h2>
+          <p class="sub">A tela <span class="mono">KaiCustomizationModal.tsx</span>: o jeito do Kai falar com você. Cada IA do S.O.K. tem a própria personalidade e a própria voz — todas masculinas, cada uma com seu tom.</p>
+          <div class="grid c2">
+            <div class="card">
+              <label class="f" for="kaiCallName">Como o Kai te chama</label>
+              <select class="inp" id="kaiCallName">
+                <option value="criador">criador</option>
+                <option value="chefe">chefe</option>
+                <option value="Say">Say</option>
+              </select>
+              <label class="f" for="kaiPersona">Personalidade do Kai (K-A.I · Arquiteto)</label>
+              <select class="inp" id="kaiPersona">
+                <option value="jarvis">Estilo Jarvis — direto, guia e avisa</option>
+                <option value="calmo">Calmo — explica passo a passo</option>
+                <option value="rapido">Rápido — só o essencial, sem enrolar</option>
+              </select>
+              <label class="f" for="kaiWake">Palavra de ativação</label>
+              <select class="inp" id="kaiWake">
+                <option value="Kai">“Kai”</option>
+              </select>
+              <p style="margin-top:.8rem">Você chama “Kai”, ele responde — “estou te ouvindo”, “oi, o que você quer fazer agora” — e espera você terminar. Silêncio de alguns segundos e ele volta a aguardar.</p>
+            </div>
+            <div class="card">
+              <h3>Prévia</h3>
+              <div class="msg kai" style="max-width:100%"><small>Kai</small><span id="kaiPreview">Estou te ouvindo, criador. O que você quer fazer agora?</span></div>
+              <p style="margin-top:.8rem">K-B.D (Engenheiro) e K-O.R (Construtor) têm personalidades e vozes próprias, e aparecem em cor normal quando você os chama pelo nome ou pelo título; fora disso, trabalham em modo transparente, executando onde a tarefa está acontecendo.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ VERSÕES ============ -->
+        <section class="screen" data-screen="versoes" aria-label="Histórico de versões">
+          <h2>Histórico de versões</h2>
+          <p class="sub">A tela <span class="mono">VersionHistoryModal.tsx</span>, alimentada por <span class="mono">.sok-versions.json</span>. Antes de qualquer ação dos agentes, o sistema salva um ponto de restauração automático.</p>
+          <div class="card">
+            <span class="tag">Versão 1</span>
+            <h3 style="margin-top:.5rem">Backup antes do agente (single_agent): Verificar saúde do sistema S.O.K</h3>
+            <p>27/11/2026, 13:25 · alvo: os dois projetos (S.O.K. e K-AI APP) · origem: agente · 45 arquivos no ponto de restauração.</p>
+          </div>
+          <p class="note" style="margin-top:1rem">Este é o único registro hoje em <span class="mono">.sok-versions.json</span>. Novas versões entram na lista conforme os agentes trabalham — o Hook Auto-Backup, um dos 7 módulos, é quem cria esses pontos.</p>
+        </section>
+
+        <!-- ============ INSTALAR ============ -->
+        <section class="screen" data-screen="instalar" aria-label="Instalar como app">
+          <h2>Instalar como app</h2>
+          <p class="sub">O botão <span class="mono">PWAInstallButton.tsx</span> e o hook <span class="mono">usePWAInstall.ts</span>: o S.O.K. instala como aplicativo na tela inicial, em tela cheia, e o módulo “Programa Instalador APK &amp; Standalone” gera o projeto Android (<span class="mono">android/</span>, via Capacitor).</p>
+          <div class="grid c2">
+            <div class="card">
+              <h3>Instalar esta página de navegação</h3>
+              <p>Se o navegador oferecer a instalação, o botão abaixo abre o pedido. Senão, use o menu do navegador: <b>“Instalar app”</b> ou <b>“Adicionar à tela inicial”</b>.</p>
+              <button class="btn primary" type="button" id="pwaBtn" style="margin-top:.5rem">Instalar agora</button>
+              <p id="pwaMsg" style="margin-top:.6rem"></p>
+            </div>
+            <div class="card">
+              <h3>Arquivos PWA do repositório</h3>
+              <p class="mono-list">public/icon.svg<br />public/pwa-192x192.png<br />public/pwa-512x512.png<br />public/pwa-maskable-512x512.png<br />public/apple-touch-icon.png<br />public/downloads/<br />public/.well-known/</p>
+              <p>Projeto Android em <span class="mono">android/</span> (app/, build.gradle, settings.gradle), gerado pelo script <span class="mono">scripts/build-apk.mjs</span>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CONFIGURAÇÕES ============ -->
+        <section class="screen" data-screen="config" aria-label="Configurações">
+          <h2>Configurações</h2>
+          <p class="sub">Preferências do app nesta sessão de navegação. No projeto, notificações vivem em <span class="mono">sok-app/utils/notifications.ts</span> e o status de conexão, no hook <span class="mono">useOnlineStatus.ts</span>.</p>
+          <div class="card" style="max-width:680px">
+            <div class="switchrow">
+              <p><b>Conexão</b><small id="onlineState">Verificando…</small></p>
+              <span class="tag" id="onlineTag">—</span>
+            </div>
+            <div class="switchrow">
+              <p><b>Notificações do sistema</b><small>Avisos de versões, agentes e tarefas dentro do app.</small></p>
+              <label class="switch"><input type="checkbox" id="cfgNotif" checked /><span class="tr"></span></label>
+            </div>
+            <div class="switchrow">
+              <p><b>Sons de interação</b><small>Bipes de chamada do Kai e confirmações das IAs.</small></p>
+              <label class="switch"><input type="checkbox" id="cfgSound" checked /><span class="tr"></span></label>
+            </div>
+            <div class="switchrow" style="border-bottom:none">
+              <p><b>Salvar automaticamente</b><small>Tudo salva sozinho no projeto, sem botão de salvar.</small></p>
+              <label class="switch"><input type="checkbox" id="cfgAuto" checked /><span class="tr"></span></label>
+            </div>
+          </div>
+          <div class="card" style="max-width:680px; margin-top:.9rem">
+            <h3>Sobre esta navegação</h3>
+            <p>Réplica navegável das telas do repositório <b>korvil-app/Remix-</b> (React + Vite + TypeScript, servidor Node, Firebase e app Android). Nenhum código do projeto foi copiado para cá, e nenhuma chave ou credencial de arquivo algum aparece nesta página.</p>
+            <p><a href="https://github.com/korvil-app/Remix-" target="_blank" rel="noopener" style="color:var(--accent2); font-weight:700">Abrir o repositório no GitHub ↗</a></p>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <footer class="foot">Remix- · S.O.K. Navegável — telas recriadas para navegar pelo projeto sem sair da página.</footer>
+
+    <script>
+      "use strict";
+      var GH = "https://github.com/korvil-app/Remix-/blob/3dacfffb83fdc78ddd1f29eee2e0d7b1a2c9a9ad/";
+
+      /* ================= Árvore real do repositório ================= */
+      // d = pasta, f = arquivo. "s" = tela que o arquivo abre. "r" = o que o arquivo é.
+      var TREE = [
+        { d:"src", kids:[
+          { f:"App.tsx", r:"Casca principal do app React que monta o S.O.K." },
+          { f:"main.tsx", r:"Ponto de entrada do React na página." },
+          { f:"index.css", r:"Estilos globais do aplicativo." },
+          { d:"assets", kids:[ { d:"images", kids:[] } ] }
+        ]},
+        { d:"sok-app", kids:[
+          { f:"SokApp.tsx", r:"O aplicativo S.O.K. em si: monta as abas e as telas." },
+          { d:"components", kids:[
+            { f:"TopBar.tsx", s:"conversa", r:"Barra do topo do app, com o Kai e as ações rápidas." },
+            { f:"Sidebar.tsx", r:"Menu lateral de funções do app." },
+            { f:"Composer.tsx", s:"conversa", r:"A caixa de escrever e falar do chat do Kai." },
+            { f:"MessageFeed.tsx", s:"conversa", r:"O fluxo de mensagens da conversa com o Kai." },
+            { f:"ActiveKaiOrb.tsx", s:"conversa", r:"O orbe do Kai, presente em todas as telas." },
+            { f:"ArtifactStage.tsx", s:"criacoes", r:"O palco onde a criação aparece renderizada no chat." },
+            { f:"AgentsHubView.tsx", s:"agentes", r:"A tela Agentes IA, com os módulos de agentes." },
+            { f:"SokDashboardView.tsx", s:"dashboard", r:"A tela Dashboard, a visão geral do sistema." },
+            { f:"CreationsGallery.tsx", s:"criacoes", r:"A Galeria de Criações, com as pastas por tipo." },
+            { f:"SystemSourceView.tsx", s:"fonte", r:"A tela Fonte S.O.K, a fonte da Trindade." },
+            { f:"SokTrinityWorkspace.tsx", s:"trinity", r:"A Trinity Workspace: K-A.I, K-B.D e K-O.R trabalhando juntos." },
+            { f:"HolographicLabWorkbench.tsx", s:"lab", r:"A bancada do Laboratório Holográfico." },
+            { f:"KaiLaboratoryPanel.tsx", s:"lab", r:"O painel do laboratório do Kai, dentro do Alfa." },
+            { f:"ScannerModal.tsx", s:"scanner", r:"A tela do Scanner, que lê o que a câmera mostra." },
+            { f:"GcmGestureGuide.tsx", s:"cgm", r:"O guia dos Comandos de Gesto de Mão (CGM)." },
+            { f:"GcmOverlay.tsx", s:"cgm", r:"A camada de gestos sobre a câmera." },
+            { f:"ConnectorsPanel.tsx", s:"conectores", r:"O painel de Conectores das contas e serviços." },
+            { f:"KaiCustomizationModal.tsx", s:"kai", r:"A tela de personalização do Kai." },
+            { f:"VersionHistoryModal.tsx", s:"versoes", r:"A tela do histórico de versões e pontos de restauração." },
+            { f:"PWAInstallButton.tsx", s:"instalar", r:"O botão de instalar o app (PWA)." },
+            { f:"CreatorVaultPanel.tsx", r:"O cofre do criador, área protegida do projeto." },
+            { f:"BlogProfileModal.tsx", r:"O blog e o perfil Google de 1 clique, da extensão de blog." },
+            { f:"PrePublishModal.tsx", r:"A revisão antes de publicar uma criação." },
+            { f:"PublishChatModal.tsx", r:"A publicação de uma conversa." },
+            { f:"ReleaseResultModal.tsx", r:"O resultado de uma publicação ou release." },
+            { f:"TutorialOverlay.tsx", r:"O tutorial guiado sobre as telas do app." },
+            { f:"ErrorBoundary.tsx", r:"A proteção que segura erros de tela sem derrubar o app." }
+          ]},
+          { d:"hooks", kids:[
+            { f:"useHandGestures.ts", s:"cgm", r:"O hook que lê os gestos de mão pela câmera." },
+            { f:"useSpeechAndVoice.ts", s:"conversa", r:"O hook de fala e voz: ouvir o criador e responder falando." },
+            { f:"useOnlineStatus.ts", s:"config", r:"O hook que acompanha se o aparelho está online." },
+            { f:"usePWAInstall.ts", s:"instalar", r:"O hook da instalação do app (PWA)." }
+          ]},
+          { d:"services", kids:[
+            { f:"sokApiClient.ts", r:"O cliente que fala com o servidor do S.O.K." },
+            { f:"firebaseClient.ts", r:"A ligação do app com o Firebase do projeto." }
+          ]},
+          { d:"utils", kids:[
+            { f:"notifications.ts", s:"config", r:"As notificações internas do sistema." }
+          ]}
+        ]},
+        { d:"sok", kids:[
+          { f:"trinityEngine.ts", s:"trinity", r:"O motor que coordena a Trindade: K-A.I, K-B.D e K-O.R." },
+          { f:"agentsCore.ts", s:"agentes", r:"O núcleo dos agentes e dos seus módulos." },
+          { f:"agentRunnerServer.ts", s:"agentes", r:"O executor dos agentes no servidor." },
+          { f:"labEngine.ts", s:"lab", r:"O motor do laboratório: pesquisa, testes e protótipos." },
+          { f:"studioEngine.ts", s:"trinity", r:"O motor de estúdio do K-O.R, que cria já renderizado." },
+          { f:"scannerCore.ts", s:"scanner", r:"O núcleo do Scanner." },
+          { f:"gcmConfig.ts", s:"cgm", r:"A configuração dos Comandos de Gesto de Mão." },
+          { f:"voiceCommands.ts", s:"conversa", r:"Os comandos de voz e suas combinações de verbos." },
+          { f:"connectors.ts", s:"conectores", r:"O motor dos conectores de contas e serviços." },
+          { f:"builders.ts", r:"Os construtores que montam arquivos e criações." },
+          { f:"memory.ts", r:"A memória do sistema entre conversas e criações." },
+          { f:"systemPrompt.ts", r:"As instruções de base das IAs do S.O.K." },
+          { f:"programmingDictionary.ts", r:"O dicionário de linguagens de programação das IAs." },
+          { f:"freeModels.ts", r:"Os modelos gratuitos disponíveis para as IAs." },
+          { f:"pollinations.ts", r:"A integração de geração de imagens do projeto." },
+          { f:"repoBridge.ts", r:"A ponte com os repositórios do GitHub." },
+          { f:"korvilEcosystem.ts", r:"O mapa do ecossistema KORVIL dentro do sistema." },
+          { f:"androidProject.ts", s:"instalar", r:"A geração do projeto Android do app." },
+          { f:"autonomousServer.ts", r:"O servidor autônomo que executa tarefas sozinho." },
+          { f:"vaultServer.ts", r:"O servidor do cofre do criador." },
+          { f:"types.ts", r:"Os tipos compartilhados dos motores." },
+          { f:"index.ts", r:"A entrada dos motores de sok/." }
+        ]},
+        { d:"android", kids:[
+          { d:"app", kids:[] },
+          { f:"build.gradle", r:"A configuração de build do app Android (Capacitor)." },
+          { f:"gradle.properties", r:"Propriedades do Gradle do projeto Android." },
+          { f:"settings.gradle", r:"As configurações do projeto Android." }
+        ]},
+        { d:"public", kids:[
+          { d:".well-known", kids:[] },
+          { d:"downloads", kids:[] },
+          { f:"icon.svg", s:"instalar", r:"O ícone do app." },
+          { f:"pwa-192x192.png", s:"instalar", r:"Ícone PWA 192×192." },
+          { f:"pwa-512x512.png", s:"instalar", r:"Ícone PWA 512×512." },
+          { f:"pwa-maskable-512x512.png", s:"instalar", r:"Ícone PWA adaptável 512×512." },
+          { f:"apple-touch-icon.png", s:"instalar", r:"Ícone para a tela inicial no iPhone." }
+        ]},
+        { d:"scripts", kids:[
+          { f:"build-apk.mjs", s:"instalar", r:"O script que gera o APK Android do app." }
+        ]},
+        { d:"creations", kids:[
+          { f:"manifest.json", s:"criacoes", r:"A lista oficial das criações geradas pelo sistema." }
+        ]},
+        { d:".github", kids:[] },
+        { f:"server.ts", r:"O servidor Node do projeto: API, agentes e execução." },
+        { f:"index.html", r:"A casca da página: um div root onde o React monta o app." },
+        { f:"package.json", r:"As dependências e os comandos do projeto (dev, build)." },
+        { f:"vite.config.ts", r:"A configuração do Vite, que monta o app." },
+        { f:"capacitor.config.json", s:"instalar", r:"A configuração do Capacitor, que gera o app Android." },
+        { f:"firebase-blueprint.json", r:"O desenho das coleções do Firebase do projeto." },
+        { f:"firestore.rules", r:"As regras de segurança do banco Firestore." },
+        { f:"firestore.rules.test.ts", r:"Os testes das regras do Firestore." },
+        { f:"metadata.json", r:"Os metadados do aplicativo." },
+        { f:"eslint.config.mjs", r:"A configuração do ESLint do projeto." },
+        { f:".sok-agent-modules.json", s:"agentes", r:"Os 7 módulos de agentes reais do projeto." },
+        { f:".sok-memory.json", r:"A memória gravada do S.O.K." },
+        { f:".sok-versions.json", s:"versoes", r:"O histórico de versões e pontos de restauração." },
+        { f:".env.example", r:"O modelo das variáveis de ambiente — só os nomes, sem nenhum valor." },
+        { f:".gitignore", r:"O que o Git ignora ao salvar o projeto." },
+        { f:"bun.lock", r:"O registro travado das dependências instaladas." }
+      ];
+
+      var folderSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f0b429" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>';
+      var fileSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8fa3c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>';
+      var caretSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+
+      function buildTree(nodes, parentPath, container, depth){
+        nodes.forEach(function(n){
+          var li = document.createElement("li");
+          li.className = "tnode";
+          if (n.d !== undefined){
+            var path = parentPath ? parentPath + "/" + n.d : n.d;
+            var btn = document.createElement("button");
+            btn.type = "button"; btn.className = "trow"; btn.setAttribute("aria-expanded","false");
+            btn.innerHTML = '<span class="caret">' + caretSvg + '</span><span class="ic">' + folderSvg + '</span><span class="nm">' + n.d + '/</span>';
+            var kids = document.createElement("ul");
+            kids.className = "kids";
+            btn.addEventListener("click", function(){
+              var open = kids.classList.toggle("open");
+              btn.setAttribute("aria-expanded", open ? "true" : "false");
+            });
+            li.appendChild(btn); li.appendChild(kids);
+            if (n.kids && n.kids.length) buildTree(n.kids, path, kids, depth+1);
+            else {
+              var e = document.createElement("li");
+              e.innerHTML = '<span style="color:var(--tree-dim); font-size:.74rem; padding:.2rem .4rem; display:block">(pasta sem arquivos listados)</span>';
+              kids.appendChild(e);
+            }
+          } else {
+            var fpath = parentPath ? parentPath + "/" + n.f : n.f;
+            var fb = document.createElement("button");
+            fb.type = "button"; fb.className = "trow";
+            fb.innerHTML = '<span class="ic">' + fileSvg + '</span><span class="nm">' + n.f + '</span>' + (n.s ? '<span class="go">TELA</span>' : '');
+            fb.addEventListener("click", function(){
+              document.querySelectorAll(".trow.sel").forEach(function(x){ x.classList.remove("sel"); });
+              fb.classList.add("sel");
+              showFile(fpath, n);
+              if (n.s) goTo(n.s);
+              if (window.innerWidth <= 860) document.getElementById("treePanel").classList.remove("open");
+            });
+            li.appendChild(fb);
+          }
+          container.appendChild(li);
+        });
+      }
+      buildTree(TREE, "", document.getElementById("treeRoot"), 0);
+
+      function showFile(path, node){
+        var box = document.getElementById("fileInfo");
+        document.getElementById("fiPath").textContent = path;
+        document.getElementById("fiDesc").textContent = node.r || "";
+        document.getElementById("fiLink").href = GH + path;
+        box.classList.add("show");
+      }
+
+      /* ================= Navegação entre telas ================= */
+      var TITLES = { conversa:"Conversa", agentes:"Agentes IA", dashboard:"Dashboard", criacoes:"Criações", fonte:"Fonte S.O.K",
+        trinity:"Trinity Workspace", lab:"Laboratório Holográfico", scanner:"Scanner", cgm:"Gestos CGM",
+        conectores:"Conectores", kai:"Personalizar o Kai", versoes:"Histórico de versões", instalar:"Instalar como app", config:"Configurações" };
+      function goTo(id){
+        document.querySelectorAll(".screen").forEach(function(s){ s.classList.toggle("active", s.getAttribute("data-screen") === id); });
+        document.querySelectorAll("nav.tabs .tab[data-goto]").forEach(function(t){
+          t.setAttribute("aria-selected", t.getAttribute("data-goto") === id ? "true" : "false");
+        });
+        document.getElementById("moreMenu").classList.remove("open");
+        document.getElementById("moreBtn").setAttribute("aria-expanded","false");
+        document.querySelector("main.stage").scrollTop = 0;
+        window.scrollTo(0,0);
+      }
+      document.querySelectorAll("[data-goto]").forEach(function(el){
+        el.addEventListener("click", function(){ goTo(el.getAttribute("data-goto")); });
+      });
+      var moreBtn = document.getElementById("moreBtn"), moreMenu = document.getElementById("moreMenu");
+      moreBtn.addEventListener("click", function(e){
+        e.stopPropagation();
+        var open = moreMenu.classList.toggle("open");
+        moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      document.addEventListener("click", function(e){ if (!moreMenu.contains(e.target)) moreMenu.classList.remove("open"); });
+      var treeToggle = document.getElementById("treeToggle");
+      treeToggle.addEventListener("click", function(){
+        var p = document.getElementById("treePanel");
+        var open = p.classList.toggle("open");
+        treeToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+
+      /* ================= Agentes (dados reais de .sok-agent-modules.json) ================= */
+      var AGENTS = [
+        { cat:"tools", name:"Leitor, Editor & Loop Verificar-Corrigir", desc:"Lê arquivos reais do projeto, edita com backup antes e roda tsc/build até passar.", trig:"verificar e corrigir código", scope:"S.O.K.", type:"verifier" },
+        { cat:"mcp", name:"MCP Ponte S.O.K ↔ K-AI APP", desc:"Mantém korvil-app/sok (cérebro/lógica) e korvil-app/kai-app (app visual) sincronizados sem misturar.", trig:"sincronizar repositorios mcp", scope:"os dois", type:"connector_bridge" },
+        { cat:"hooks", name:"Hook Auto-Backup Antes de Tudo", desc:"Cria ponto de restauração automático antes de edições, restaurações e publicações.", trig:"backup automatico", scope:"os dois", type:"automation_hook" },
+        { cat:"plugins", name:"Plugin Estúdio de Apps & Lojas", desc:"Gera aplicativos de loja, painéis e sites completos renderizados dentro do chat K-AI.", trig:"cria um app de loja", scope:"K-AI APP", type:"file_builder" },
+        { cat:"systems", name:"Sistema Jarvis & Memória Combinada", desc:"Combina criações anteriores, orienta sem jargão técnico e pergunta antes de mudanças grandes.", trig:"modo jarvis ativo", scope:"S.O.K.", type:"chat_skill" },
+        { cat:"programs", name:"Programa Instalador APK & Standalone", desc:"Permite instalar direto dentro do APP sem 3 pontinhos e gerar projeto APK/TWA Android.", trig:"instalar apk standalone", scope:"K-AI APP", type:"file_builder" },
+        { cat:"extensions", name:"Extensão Blog & Perfil Google 1-Clique", desc:"Login instantâneo com Google no Blog e edição completa de perfil dentro do K-AI APP.", trig:"abrir blog e perfil", scope:"K-AI APP", type:"connector_bridge" }
+      ];
+      var ag = document.getElementById("agentGrid");
+      AGENTS.forEach(function(a){
+        var c = document.createElement("div"); c.className = "card";
+        c.innerHTML = '<span class="tag">' + a.cat + '</span> <span class="tag kai">ativo</span>' +
+          '<h3 style="margin-top:.55rem">' + a.name + '</h3><p>' + a.desc + '</p>' +
+          '<p>Comando: <span class="mono">“' + a.trig + '”</span></p>' +
+          '<p>Alvo: ' + a.scope + ' · tipo: <span class="mono">' + a.type + '</span> · execuções registradas: 1</p>';
+        ag.appendChild(c);
+      });
+
+      /* ================= Galeria de criações ================= */
+      var FOLDERS = [
+        { name:"Geral", desc:"Criações que não se encaixam nas outras pastas." },
+        { name:"Sites e Apps", desc:"Páginas, sites e aplicativos gerados renderizados." },
+        { name:"Imagens / Vídeos / Áudio", desc:"Mídias criadas pelas IAs: imagens, vídeos e áudios." },
+        { name:"Slides / Planilhas / PDF", desc:"Apresentações, planilhas e documentos gerados." },
+        { name:"Códigos e 3D", desc:"Arquivos de código-fonte e criações em 3D." }
+      ];
+      var gg = document.getElementById("galleryGrid");
+      FOLDERS.forEach(function(f){
+        var c = document.createElement("div"); c.className = "card";
+        c.innerHTML = '<h3><span class="folder-ic">' + folderSvg.replace('width="15" height="15"','width="20" height="20"') + '</span>' + f.name + '</h3><p>' + f.desc + '</p><p class="empty">Nenhuma criação nesta pasta ainda. O que for criado no app aparece aqui e entra no creations/manifest.json.</p>';
+        gg.appendChild(c);
+      });
+
+      /* ================= Conectores ================= */
+      var CONNS = ["GitHub","Google","Google Drive","Firebase","Supabase","OpenAI","WhatsApp","Instagram","YouTube","Notion","Vercel","PayPal"];
+      var cg = document.getElementById("connGrid");
+      CONNS.forEach(function(name){
+        var c = document.createElement("div"); c.className = "card";
+        c.innerHTML = '<h3>' + name + '</h3><p>Conector do projeto, gerenciado por <span class="mono">sok/connectors.ts</span>.</p>' +
+          '<button class="btn" type="button">Como conectar</button><p class="conn-note" style="display:none; margin-top:.6rem">A conexão de verdade acontece no app em execução: você faz login uma única vez no serviço, sem sair da página, e o S.O.K. passa a trabalhar com a conta — inclusive com commit e push automáticos no GitHub.</p>';
+        c.querySelector("button").addEventListener("click", function(){
+          var n = c.querySelector(".conn-note");
+          n.style.display = n.style.display === "none" ? "block" : "none";
+        });
+        cg.appendChild(c);
+      });
+
+      /* ================= Chat do Kai ================= */
+      var feed = document.getElementById("chatFeed");
+      function addMsg(who, text){
+        var d = document.createElement("div");
+        d.className = "msg " + (who === "kai" ? "kai" : "user");
+        var s = document.createElement("small");
+        s.textContent = who === "kai" ? "Kai" : "Você";
+        d.appendChild(s);
+        d.appendChild(document.createTextNode(text));
+        feed.appendChild(d); feed.scrollTop = feed.scrollHeight;
+      }
+      function kaiReply(text){
+        var t = text.toLowerCase();
+        if (t.indexOf("agente") >= 0) { addMsg("kai","Abrindo os Agentes IA: são 7 módulos reais, do Leitor/Verificador ao Instalador APK."); goTo("agentes"); }
+        else if (t.indexOf("trindade") >= 0 || t.indexOf("trinity") >= 0) { addMsg("kai","Trinity Workspace aberta: K-A.I Arquiteto, K-B.D Engenheiro e K-O.R Construtor."); goTo("trinity"); }
+        else if (t.indexOf("lab") >= 0) { addMsg("kai","Laboratório Holográfico aberto, criador. É lá que o Cientista pesquisa e o Inventor prototipa."); goTo("lab"); }
+        else if (t.indexOf("scan") >= 0 || t.indexOf("escan") >= 0) { addMsg("kai","Scanner aberto. Liga a câmera e me mostra o que você quer que eu identifique."); goTo("scanner"); }
+        else if (t.indexOf("gesto") >= 0 || t.indexOf("cgm") >= 0) { addMsg("kai","Guia de gestos aberto: clique, segurar, girar, apontar e falar — e mão fechada para privacidade."); goTo("cgm"); }
+        else if (t.indexOf("conector") >= 0 || t.indexOf("github") >= 0) { addMsg("kai","Conectores abertos: GitHub, Google, Drive, Firebase, Supabase e os demais serviços do projeto."); goTo("conectores"); }
+        else if (t.indexOf("cria") >= 0 || t.indexOf("galeria") >= 0) { addMsg("kai","Galeria de Criações aberta, com as pastas por tipo."); goTo("criacoes"); }
+        else if (t.indexOf("dashboard") >= 0 || t.indexOf("painel") >= 0) { addMsg("kai","Dashboard aberto, com a contagem real do que existe no repositório."); goTo("dashboard"); }
+        else if (t.indexOf("fonte") >= 0) { addMsg("kai","Fonte S.O.K aberta: a Trindade e os 22 motores de sok/."); goTo("fonte"); }
+        else if (t.indexOf("vers") >= 0) { addMsg("kai","Histórico de versões aberto. Hoje há 1 ponto de restauração registrado."); goTo("versoes"); }
+        else if (t.indexOf("instala") >= 0) { addMsg("kai","Tela de instalação aberta: PWA na tela inicial ou projeto APK Android."); goTo("instalar"); }
+        else { addMsg("kai","Entendi, criador. Nesta navegação eu te levo às telas do Remix-: experimenta pedir “abre os agentes”, “trindade”, “scanner”, “gestos” ou “conectores”. No app real, eu executo o comando de verdade."); }
+      }
+      document.getElementById("chatForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        var inp = document.getElementById("chatInput");
+        var v = inp.value.trim(); if (!v) return;
+        addMsg("user", v);
+        inp.value = "";
+        setTimeout(function(){ kaiReply(v); }, 350);
+      });
+      var micBtn = document.getElementById("micBtn");
+      var micSvg = micBtn.innerHTML;
+      micBtn.addEventListener("click", function(){
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { addMsg("kai","Este navegador não oferece reconhecimento de voz. Escreve o comando que eu executo do mesmo jeito."); return; }
+        try {
+          var rec = new SR(); rec.lang = "pt-BR"; rec.interimResults = false;
+          micBtn.textContent = "Ouvindo…";
+          rec.onresult = function(ev){
+            var txt = ev.results[0][0].transcript;
+            document.getElementById("chatInput").value = txt;
+            addMsg("user", txt);
+            setTimeout(function(){ kaiReply(txt); }, 350);
+          };
+          rec.onend = function(){ micBtn.innerHTML = micSvg; };
+          rec.onerror = function(){ micBtn.innerHTML = micSvg; };
+          rec.start();
+        } catch(e){ micBtn.innerHTML = micSvg; }
+      });
+
+      /* ================= Scanner ================= */
+      var scanStream = null;
+      var scanVideo = document.getElementById("scanVideo"), scanView = document.getElementById("scanView"), scanMsg = document.getElementById("scanMsg");
+      document.getElementById("scanStart").addEventListener("click", function(){
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          scanMsg.innerHTML = "Este navegador não libera câmera nesta página.<br />Abre pelo link seguro (https) e tenta de novo.";
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ video: true }).then(function(stream){
+          scanStream = stream; scanVideo.srcObject = stream; scanVideo.play();
+          scanView.classList.add("live"); scanMsg.style.display = "none";
+          document.getElementById("scanStop").disabled = false;
+          document.getElementById("scanStart").disabled = true;
+        }).catch(function(err){
+          scanMsg.innerHTML = "A câmera não ligou (" + err.name + ").<br />Aceita a permissão de câmera do site e toca em “Ligar câmera” de novo.";
+        });
+      });
+      document.getElementById("scanStop").addEventListener("click", function(){
+        if (scanStream) scanStream.getTracks().forEach(function(t){ t.stop(); });
+        scanStream = null; scanVideo.srcObject = null;
+        scanView.classList.remove("live"); scanMsg.style.display = "block";
+        scanMsg.innerHTML = "A câmera está desligada.<br />Toque em “Ligar câmera” e aceite a permissão para escanear aqui mesmo.";
+        document.getElementById("scanStop").disabled = true;
+        document.getElementById("scanStart").disabled = false;
+      });
+
+      /* ================= Personalização do Kai ================= */
+      function updateKaiPreview(){
+        var name = document.getElementById("kaiCallName").value;
+        var p = document.getElementById("kaiPersona").value;
+        var lines = {
+          jarvis: "Estou te ouvindo, " + name + ". O que você quer fazer agora?",
+          calmo: "Oi, " + name + ". Vamos por partes: me diz o que você quer criar que eu te guio passo a passo.",
+          rapido: "Diga, " + name + ". Direto ao ponto."
+        };
+        document.getElementById("kaiPreview").textContent = lines[p];
+      }
+      ["kaiCallName","kaiPersona"].forEach(function(id){
+        document.getElementById(id).addEventListener("change", updateKaiPreview);
+      });
+
+      /* ================= Instalar (PWA) ================= */
+      var deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredPrompt = e; });
+      document.getElementById("pwaBtn").addEventListener("click", function(){
+        var msg = document.getElementById("pwaMsg");
+        if (deferredPrompt) {
+          var showInstall = deferredPrompt.prompt;
+          showInstall.call(deferredPrompt);
+          deferredPrompt.userChoice.then(function(){ deferredPrompt = null; });
+        } else {
+          msg.textContent = "O navegador não ofereceu a instalação automática agora. No Android: menu ⋮ do Chrome → “Instalar app” / “Adicionar à tela inicial”. No computador: ícone de instalação na barra de endereços.";
+        }
+      });
+
+      /* ================= Online status ================= */
+      function updateOnline(){
+        var on = navigator.onLine;
+        document.getElementById("onlineState").textContent = on ? "Aparelho conectado à internet." : "Aparelho sem internet no momento.";
+        var tag = document.getElementById("onlineTag");
+        tag.textContent = on ? "online" : "offline";
+      }
+      window.addEventListener("online", updateOnline);
+      window.addEventListener("offline", updateOnline);
+      updateOnline();
+    </script>
+  </body>
+</html>
