@@ -1,0 +1,17 @@
+{
+ "ia": "S.O.K.",
+ "meus_comandos": [
+  "atualizar tudo",
+  "ver estado do sistema",
+  "consertar erro"
+ ],
+ "chamo": {
+  "voz": "K-ONVERSA",
+  "visao": "K-O.R",
+  "clonar": "K-LONE",
+  "concluir": "Ômega",
+  "fonte": "Alfa",
+  "sistema": "S.O.K."
+ },
+ "regra": "não duplicar função de outra IA; chamar o comando dela"
+}

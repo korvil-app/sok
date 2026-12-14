@@ -1,0 +1,14 @@
+{
+ "ia": "S.O.K.",
+ "foco": "sistema operacional que controla todas as IAs",
+ "sabe": [
+  "sistema operacional KORVIL",
+  "fluxos entre IAs",
+  "regras do sistema"
+ ],
+ "aprende_de": [
+  "conversas com o dono",
+  "resultados das execuções",
+  "outras IAs via interligacao/ias.json"
+ ]
+}

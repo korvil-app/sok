@@ -1,0 +1,10 @@
+{
+ "ia": "S.O.K.",
+ "automacoes": [
+  {
+   "nome": "atualizar e manter todas as IAs",
+   "quando": "sempre, em segundo plano",
+   "salva": "memoria/memoria.json"
+  }
+ ]
+}
