@@ -1,0 +1,18 @@
+{
+  "ia": "S.O.K.",
+  "nicho": "sistema operacional e automações",
+  "regra": "conteúdo mora só neste repositório; outras IAs só linkam",
+  "pesquisa": "pesquisar na internet e passar na hora; salvar só o importante com fonte e data",
+  "funcoes": [
+    "Controlar todas as IAs",
+    "Agentes e tarefas agendadas",
+    "Automações gatilho e ação",
+    "Conectores de apps e aparelhos",
+    "Controlador universal de dispositivos",
+    "Câmeras e monitoramento",
+    "Repositórios e publicação",
+    "Alertas e notificações",
+    "Looping de evolução",
+    "Segurança e permissões"
+  ]
+}
