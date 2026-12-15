@@ -1,0 +1,16 @@
+{
+  "repo": "sok",
+  "observacao": "so URLs oficiais confirmadas na pesquisa; funcao resumida em palavras nossas, sem copiar texto, logo ou codigo fechado",
+  "fontes": [
+    {
+      "fonte": "GitHub Docs",
+      "url": "https://docs.github.com/api/article/body?pathname=/en/",
+      "funcao_resumida": "documentacao oficial lista Pull requests, Issues, Actions para automatizar fluxos, Copilot, Codespaces e Pages para publicar site do repositorio"
+    },
+    {
+      "fonte": "GitHub plans docs",
+      "url": "https://docs.github.com/en/get-started/learning-about-github/githubs-plans?utm_source=openai",
+      "funcao_resumida": "planos incluem Actions, Pages e Codespaces com limites por plano"
+    }
+  ]
+}
