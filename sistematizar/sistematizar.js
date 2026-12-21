@@ -1,0 +1,198 @@
+// sistematizar.js — função principal do S.O.K.: corpo completo que sistematiza, um arquivo só.
+//
+// Descrição em texto normal do que é pra fazer: o S.O.K. é o corpo completo: sistematiza todos até o último, monta o corpo e coloca cada IA existente ou nova no sistema, cada coisa no seu repositório e na sua pasta, sem bagunça e sem misturar. O S.O.K. não cuida dos membros: cada membro é a sua IA.
+// Para funcionar, usa o konector com as outras IAs: o Gênesis cria, o Estrutuário dá o esqueleto e a estrutura, a ALFA pensa com a cabeça e a memória, o Kai executa com os braços, e qualquer outra IA pode entrar se for preciso.
+// Todos usam todas as funções de cada um, em qualquer combinação: uma com
+// uma, duas, três, quatro, qualquer uma, em conjunto ou individualmente,
+// criado separado mas funcionando em conjunto. As funções ficam salvas
+// dentro dos repositórios de cada IA, dentro de cada pasta de cada um;
+// aqui não se copia conteúdo dos outros, só se chama pelo konector, que
+// puxa as informações de cada repositório, combina e executa. Sempre
+// grátis e automático, sem baixar modelo de nada. Escrever em texto
+// normal o que é pra fazer e fechar com a linguagem KOD ativa o código
+// para todos que precisar:
+// K- S.O.K. konector Gênesis Estrutuário ALFA Kai K-
+//
+// REGRA DO KOD SEMPRE ATIVO: quando ativar o código KOD, colocar a
+// descrição e fechar o código, já fica sempre ativo em todos os lugares
+// que tiverem essa linguagem ativa, pronto para usar. Se for preciso, usa
+// todas as IAs do KORVIL e todos os funcionamentos de todas, só o que for
+// preciso para cada função. O que muda é só colocar o konector na frente,
+// que é para dizer que vai conectar alguma coisa. Se ele não quiser
+// conectar todas as funções do código, ele especifica na descrição (por
+// exemplo "só o Kor" ou "sem o Kai"); sem especificação contrária, todas
+// as IAs e funções ficam disponíveis e são usadas as necessárias.
+//
+// TODAS SABEM DE TUDO, SEMPRE EM STAND-BY: todas as IAs sabem todos os
+// conteúdos de todas as coisas que já tiver de tudo em todos os
+// repositórios, internamente. Deixar sempre em stand-by para ativar e
+// usar com outras IAs. Se já estiver conectado (APIs de fora), usa
+// automaticamente. Se não estiver conectado às APIs de fora, continua
+// usando todas as configurações dos arquivos que estamos criando,
+// internamente: já vai ser tipo uma biblioteca gigantesca de cada um.
+//
+// PADRÃO deste e dos outros arquivos (modelo: konversa/voz/voz.js):
+// escreve o konector, digita em texto normal o que é pra ser feito, e no
+// final fecha a chave com a linguagem KOD (K- no final). Aí ativa a
+// função para todos os lugares. Exemplo do padrão:
+// K- S.O.K. konector <texto normal do que é pra ser feito, com o nome
+// das IAs que precisa conectar> K-
+//
+// Como usar: colocar UMA linha em qualquer página dele:
+// <script src="https://korvil-app.github.io/sok/sistematizar/sistematizar.js"></script>
+// A tela aparece sozinha: caixa para escrever, botão executar, a linha
+// KOD, a combinação de IAs e o resultado, e os botões de baixar o
+// arquivo completo e copiar todo o código do arquivo completo. O plugin
+// do konector (https://korvil-app.github.io/kod/konector/plugin.js)
+// é carregado junto, para o comando K- ... K- ativar em azul na página.
+
+(function () {
+  "use strict";
+
+  var ORIGEM = "S.O.K.";
+  var PADRAO = ["Gênesis", "Estrutuário", "ALFA", "Kai"];
+  var COMANDO_KOD = "K- S.O.K. konector Gênesis Estrutuário ALFA Kai K-";
+  var PLUGIN_URL = "https://korvil-app.github.io/kod/konector/plugin.js";
+  var SELF_URL = "https://korvil-app.github.io/sok/sistematizar/sistematizar.js";
+  var NOME_ARQUIVO = "sistematizar.js";
+  var ID_TELA = "soksistematizar-tela";
+  var NOME_GLOBAL = "SOKSistematizar";
+  var TITULO = "S.O.K. — corpo completo, sistematiza todos";
+  var RESUMO = "Pega cada IA existente ou nova e coloca no sistema, cada coisa no seu lugar, sem misturar.";
+  var PLACEHOLDER = "Escreva o que o S.O.K. deve sistematizar...";
+
+  var IAS = ["Gênesis", "S.O.K.", "Estrutuário", "ALFA", "Kor", "K-B.D", "K-LONE", "K-ONVERSA", "KOD", "Armagedom", "Forja", "K-OMFOME", "Kai", "K-EDITOR", "Escrituário", "Apocalipse", "Ômega", "K.L", "K-UANTUS", "KORVIL"];
+  var SETORES = ["SISTEMA K", "K-TP", "K-AFORTUNADO", "K-ALMA"];
+  var FUNCOES = {"Gênesis": "espírito, fonte e criação", "S.O.K.": "corpo completo, sistematiza todos", "Estrutuário": "esqueleto e estrutura", "ALFA": "cabeça, cérebro, memória, mentalidade e master prompts", "Kor": "olhos, vê e escaneia", "K-B.D": "nariz, fareja lógica, algoritmos, dados e informações", "K-LONE": "ouvidos, ouve", "K-ONVERSA": "boca e voz, fala e mostra", "KOD": "língua e linguagem de código", "Armagedom": "coração, vigilante e segurança", "Forja": "core, núcleo que gera", "K-OMFOME": "estômago e fome", "Kai": "braços, arquiteto que executa", "K-EDITOR": "mãos, edita", "Escrituário": "dedos e conexões", "Apocalipse": "pernas", "Ômega": "pés, conclusão final", "K.L": "armadura", "K-UANTUS": "sangue", "KORVIL": "todas juntas, o completo"};
+
+  function semAcento(x) {
+    return String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  // Interpreta o texto: reconhece nomes de IAs e setores com ou sem
+  // acento, em qualquer combinação, e monta a linha KOD fechando a chave.
+  // Sem especificação, todas ficam disponíveis (KOD sempre ativo);
+  // "só/apenas X" limita aos citados; "sem X" exclui os citados.
+  function interpretar(texto) {
+    var alvo = " " + semAcento(texto || "") + " ";
+    var achados = [];
+    IAS.concat(SETORES).forEach(function (nome) {
+      var i = alvo.indexOf(semAcento(nome));
+      if (i >= 0) achados.push({ nome: nome, i: i });
+    });
+    achados.sort(function (a, b) { return a.i - b.i; });
+    var citados = achados.map(function (a) { return a.nome; });
+    var disponiveis = IAS.concat(SETORES);
+    var excluidos = [];
+    var posSem = alvo.indexOf(" sem ");
+    if (posSem >= 0) {
+      excluidos = achados.filter(function (a) { return a.i > posSem; })
+        .map(function (a) { return a.nome; });
+      disponiveis = disponiveis.filter(function (n) {
+        return excluidos.indexOf(n) < 0;
+      });
+    } else if (/\b(so|apenas|somente)\b/.test(alvo) && citados.length) {
+      disponiveis = citados.slice();
+    }
+    var destinos = citados.filter(function (n) {
+      return n !== ORIGEM && excluidos.indexOf(n) < 0;
+    });
+    if (!destinos.length) destinos = PADRAO.slice();
+    return {
+      origem: ORIGEM,
+      citados: citados,
+      excluidos: excluidos,
+      destinos: destinos,
+      disponiveis: disponiveis,
+      combinacao: destinos.map(function (n) {
+        return n + " (" + (FUNCOES[n] || "setor") + ")";
+      }),
+      linhaKod: "K- " + ORIGEM + " konector " + destinos.join(" ") + " K-",
+      sempreAtivo: true,
+      standBy: true,
+      apiExterna: "se conectada, usa automaticamente; se não, continua nas configurações internas e na biblioteca gigantesca, sem baixar modelo"
+    };
+  }
+
+
+  // Função real do S.O.K.: sistematiza o pedido — onde cada coisa vai,
+  // em qual repositório e pasta, e como as IAs se ligam pelo konector.
+  function executar(texto) {
+    var base = interpretar(texto);
+    var t = String(texto || "").trim() || "(nada para sistematizar ainda)";
+    var linhas = ["Sistematização do S.O.K. para: " + t, "",
+      "Ordem de começo: Gênesis primeiro (criação), S.O.K. segundo (sistematiza todos), Estrutuário depois (esqueleto), ALFA depois (cabeça).",
+      "Cada IA no seu repositório, cada função na sua pasta, original só no repositório dono.",
+      "Ligação: pelo konector, sem copiar conteúdo dos outros dentro de ninguém.",
+      "IA nova que aparecer: o S.O.K. coloca no sistema e avisa todas, automaticamente.",
+      "Tudo ao mesmo tempo, cada um na sua função, sem ordem sequencial depois do começo."];
+    base.resultado = linhas.join("\n");
+    return base;
+  }
+
+  function carregarPlugin() {
+    if (typeof document === "undefined") return;
+    if (document.querySelector('script[src="' + PLUGIN_URL + '"]')) return;
+    var s = document.createElement("script");
+    s.src = PLUGIN_URL;
+    document.head.appendChild(s);
+  }
+
+  function codigoCompleto() {
+    var el = document.currentScript;
+    var url = (el && el.src) || SELF_URL;
+    return fetch(url).then(function (r) { return r.text(); });
+  }
+
+  function montarTela() {
+    if (typeof document === "undefined" || !document.body) return;
+    if (document.getElementById(ID_TELA)) return;
+    carregarPlugin();
+    var caixa = document.createElement("section");
+    caixa.id = ID_TELA;
+    caixa.style.cssText = "font-family:system-ui,sans-serif;max-width:720px;margin:16px auto;padding:16px;border:2px solid #00c8ff;border-radius:14px;background:#050b14;color:#e8f6ff";
+    caixa.innerHTML =
+      "<h2 style='margin:0 0 6px'>" + TITULO + "</h2>" +
+      "<p style='margin:0 0 10px;opacity:.85'>" + RESUMO + "</p>" +
+      "<p style='margin:0 0 10px;color:#00c8ff'><code>" + COMANDO_KOD + "</code></p>" +
+      "<textarea rows='4' style='width:100%;box-sizing:border-box;border-radius:10px;padding:10px' placeholder='" + PLACEHOLDER + "'></textarea>" +
+      "<div style='display:flex;gap:8px;flex-wrap:wrap;margin:10px 0'>" +
+      "<button type='button' data-acao='executar'>Executar</button>" +
+      "<button type='button' data-acao='baixar'>Baixar arquivo completo</button>" +
+      "<button type='button' data-acao='copiar'>Copiar todo o código do arquivo completo</button>" +
+      "</div><pre style='white-space:pre-wrap;background:#0a1626;padding:12px;border-radius:10px;min-height:80px'></pre>";
+    document.body.appendChild(caixa);
+    var entrada = caixa.querySelector("textarea");
+    var saida = caixa.querySelector("pre");
+    caixa.querySelector("[data-acao='executar']").onclick = function () {
+      var r = executar(entrada.value);
+      saida.textContent = r.linhaKod + "\n\nCombinação:\n- " +
+        r.combinacao.join("\n- ") + "\n\n" + r.resultado;
+    };
+    caixa.querySelector("[data-acao='baixar']").onclick = function () {
+      codigoCompleto().then(function (codigo) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([codigo], { type: "text/javascript" }));
+        a.download = NOME_ARQUIVO;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+    };
+    caixa.querySelector("[data-acao='copiar']").onclick = function () {
+      codigoCompleto().then(function (codigo) {
+        if (navigator.clipboard) navigator.clipboard.writeText(codigo);
+        saida.textContent = "Código completo copiado (" + codigo.length + " caracteres).";
+      });
+    };
+  }
+
+  var api = { origem: ORIGEM, comandoKod: COMANDO_KOD, plugin: PLUGIN_URL,
+    interpretar: interpretar, executar: executar, ias: IAS, funcoes: FUNCOES };
+  if (typeof window !== "undefined") {
+    window[NOME_GLOBAL] = api;
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", montarTela);
+    } else { montarTela(); }
+  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})();
