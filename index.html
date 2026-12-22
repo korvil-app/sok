@@ -74,4 +74,9 @@ setInterval(()=>{evoluirAgora()},3*60*1000);
 setInterval(()=>{let msg='S.O.K.: evolução da última hora registrada no painel. Versão '+estado.versao+'.';registrar(msg);if('Notification'in window&&Notification.permission==='granted')new Notification('KORVIL — S.O.K.',{body:msg})},60*60*1000);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.getElementById('rt-status').textContent=(localStorage.getItem('korvil-token')?'GitHub conectado: commit em tempo real LIGADO':'GitHub ainda não conectado neste aparelho');renderLog();medir();
-</script><script src="https://korvil-app.github.io/konversa/anuncios/anuncios-korvil.js" data-ia="sok"></script><script src="https://korvil-app.github.io/konversa/vozes/vozes.js" data-ia="sok"></script></body></html>
+</script><script src="https://korvil-app.github.io/konversa/anuncios/anuncios-korvil.js" data-ia="sok"></script><script src="https://korvil-app.github.io/konversa/vozes/vozes.js" data-ia="sok"></script>
+<!-- KORVIL: icone/menu IAs API dentro da pagina original (konector) -->
+<script>window.KORVIL_IA="sok";</script>
+<script src="https://korvil-app.github.io/kod/konector/cloudflare/k-command.js"></script>
+<script src="https://korvil-app.github.io/kod/konector/menu-ias-api.js"></script>
+</body></html>
