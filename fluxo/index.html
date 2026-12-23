@@ -167,12 +167,18 @@
          KOD código e logo depois o Konector conexão, e assim por diante,
          sem mexer na ordem nem nas edições dele. */
       .body-ico{
-        position:absolute;right:-28px;top:50%;transform:translateY(-50%);
+        position:absolute;right:2px;top:50%;transform:translateY(-50%);
         width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
         background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
         pointer-events:none;z-index:2;
       }
       .body-ico svg{width:15px;height:15px;display:block}
+      .body-ico.dna-name{width:auto;height:auto;border-radius:999px;padding:2px 5px;font-size:.52rem;font-weight:800;letter-spacing:.04em;line-height:1}
+      .body-ico.dna-sigla{width:20px;height:20px;font-size:.62rem;font-weight:800;line-height:1}
+      /* Corpo/partes só aparecem ao clicar no ícone do S.O.K.;
+         nome DNA, siglas e hélice girando ficam sempre */
+      body:not(.show-body) .body-ico:not(.dna-name):not(.dna-sigla){display:none}
+      body:not(.show-body) .body-name{visibility:hidden}
       .body-ico.genesis{
         background:rgba(255,217,112,.13);border-color:rgba(255,217,112,.45);
         filter:drop-shadow(0 0 6px rgba(255,200,60,.9)) drop-shadow(0 0 14px rgba(255,180,40,.45));
@@ -183,17 +189,28 @@
         50%{filter:drop-shadow(0 0 8px rgba(255,215,110,1)) drop-shadow(0 0 18px rgba(255,190,50,.6))}
       }
       @media (prefers-reduced-motion:reduce){.body-ico.genesis{animation:none}}
-      /* DNA ao lado do KORVIL na lateral, alinhado com os iconezinhos das IAs */
+      /* DNA dentro da lateral esquerda, no icone do corvo do KORVIL, na mesma coluna dos iconezinhos das outras IAs; iniciais um pouco mais para a esquerda */
       /* Menuzinho vertical dos nomes das partes do corpo, à direita do
          menu lateral, alinhado linha a linha com cada ícone da lateral.
          Só os nomes que ele ditou; os outros ficam só com o espaço. */
       :root{--names-w:92px}
       #bodyNames{position:absolute;left:var(--rail-w);top:var(--header-h);bottom:var(--tabbar-h);width:var(--names-w);z-index:29;background:#090b0c;border-right:1px solid var(--line-soft);overflow:hidden}
-      #bodyNamesList{display:flex;flex-direction:column;gap:4px;padding:14px 6px 10px 10px;will-change:transform}
+      #bodyNamesList{display:flex;flex-direction:column;gap:4px;padding:14px 6px 10px 2px;will-change:transform}
       .body-name{flex:none;display:flex;align-items:center;font-size:.66rem;font-weight:700;letter-spacing:.02em;color:#cfd8de;text-transform:uppercase;white-space:nowrap}
-      .body-name.dna-base{font-size:.8rem;font-weight:800;color:#7fe7ff}
+      /* Embaixo do nome DNA, as iniciais de cada setor na mesma coluna */
+      .body-name.dna-base{width:34px;justify-content:center;text-align:center;font-size:.8rem;font-weight:800;color:#7fe7ff}
+      /* Do lado direito, so o DNA holografico girando devagarinho, da
+         direcao do K-ALMA ate a parte final do SISTEMA K; na direcao do
+         corvo/KORVIL, acima do K-ALMA, nao tem nada. So CSS, leve. */
+      #bodyNamesList{position:relative}
+      .dna-helix{position:absolute;left:auto;right:8px;width:36px;pointer-events:none;z-index:1}
+      .dna-helix svg{width:100%;height:100%;display:block;overflow:visible;
+        filter:drop-shadow(0 0 4px rgba(127,231,255,.85)) drop-shadow(0 0 10px rgba(167,139,250,.45));
+        transform-origin:50% 50%;animation:dnaTurn 18s linear infinite}
+      @keyframes dnaTurn{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+      @media (prefers-reduced-motion:reduce){.dna-helix svg{animation:none}}
       .body-name.div{padding:0}
-      .app.mode-corpo #bodyNames{display:none}
+      /* Barra das partes do corpo ao lado da lateral: só ao clicar no S.O.K. */
       .block.dragging.to-board .body-ico{display:none}
       .rail-foot{margin-top:auto;text-align:center;width:100%;border-top:1px solid rgba(0,229,255,.25);padding-top:10px}
       .rail-foot .ver{font-size:.68rem;font-weight:700;color:#c8ced3}
@@ -593,10 +610,10 @@
       .tab-btn.active{color:#00e5ff}
       .tab-spacer{flex:1}
       .tab-spacer.left{flex:none;width:var(--rail-w)}
-      .tab-btn[data-tab="korpo"]{flex:none;width:var(--names-w)}
+      .tab-spacer.names{flex:none;width:var(--names-w)}
       .tab-btn[data-tab="kai"]{flex:none;width:62px}
       /* caixinha de chat do Kai, à esquerda do ícone, na mesma barra de baixo */
-      #kaiMini{flex:1;min-width:0;margin:10px 4px 10px 10px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:999px;background:#07090c;border:1px solid rgba(0,229,255,.28);color:var(--muted-2);font-size:.78rem;text-align:left;cursor:pointer}
+      #kaiMini{flex:none;width:min(220px,34vw);min-width:0;margin:10px 4px 10px auto;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:999px;background:#07090c;border:1px solid rgba(0,229,255,.28);color:var(--muted-2);font-size:.78rem;text-align:left;cursor:pointer}
       #kaiMini:hover{border-color:rgba(0,229,255,.55);color:#dfe6ea}
       #kaiMini .dot{width:7px;height:7px;border-radius:50%;background:#5b6670;flex:none}
       #kaiMini.on .dot{background:#10c98d;box-shadow:0 0 8px #10c98d}
@@ -604,11 +621,11 @@
       #karaTop{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#050505;border:1.5px solid rgba(0,229,255,.65);box-shadow:0 0 12px rgba(0,229,255,.4);cursor:pointer;padding:0;flex:none}
       #karaTop .badge-svg,#karaTop .logo-wrap{width:34px;height:34px}
       /* Kai no cantinho inferior direito, bem no finalzinho */
-      #kaiTab .badge-svg,#kaiTab .logo-wrap{width:32px;height:32px}
+      #kaiTab .badge-svg,#kaiTab .logo-wrap{width:46px;height:46px} /* mesmo tamanho dos ícones da lateral esquerda */
       /* Painel vertical do Kai: sobe da barra de baixo, limpo, dark neon */
-      #kaiPanel{position:absolute;left:max(calc(var(--rail-w) + var(--names-w) + 10px),52%);right:70px;bottom:calc(var(--tabbar-h) + 8px);z-index:46;height:min(540px,calc(100% - var(--header-h) - var(--tabbar-h) - 18px));display:flex;flex-direction:column;background:rgba(8,10,14,.97);border:1px solid rgba(0,229,255,.35);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 24px rgba(0,229,255,.15);overflow:hidden;transform:translateY(calc(100% + 16px));opacity:0;pointer-events:none;transition:transform .32s ease,opacity .32s ease}
+      #kaiPanel{position:absolute;left:auto;width:min(380px,calc(100% - var(--rail-w) - var(--names-w) - 90px));right:70px;bottom:calc(var(--tabbar-h) + 8px);z-index:46;height:min(540px,calc(100% - var(--header-h) - var(--tabbar-h) - 18px));display:flex;flex-direction:column;background:rgba(8,10,14,.97);border:1px solid rgba(0,229,255,.35);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 24px rgba(0,229,255,.15);overflow:hidden;transform:translateY(calc(100% + 16px));opacity:0;pointer-events:none;transition:transform .32s ease,opacity .32s ease}
       #kaiPanel.open{transform:none;opacity:1;pointer-events:auto}
-      @media (max-width:760px){#kaiPanel{left:8px;right:8px}}
+      @media (max-width:760px){#kaiPanel{left:auto;width:min(340px,calc(100% - 16px));right:8px}}
       /* bordinha/traço de cima: painelzinho de trabalho */
       #kaiPanel::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#00e5ff,#7c3aed,transparent);box-shadow:0 0 12px rgba(0,229,255,.7);z-index:2}
       .kai-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(0,229,255,.16)}
@@ -674,9 +691,11 @@
       /* K-ARA: animações originais dos modelos, coladas sem mudar */
       #karaPanel{display:none}
       .app.mode-kara main,.app.mode-kara #corpoPanel{display:none}
-      .app.mode-kara #karaPanel{display:flex;position:absolute;left:calc(var(--rail-w) + var(--names-w));right:0;top:var(--header-h);bottom:var(--tabbar-h);align-items:center;justify-content:center;padding:12px;overflow:hidden;background:var(--bg);z-index:20}
-      #karaPanel figure{margin:0;min-width:0;text-align:center}
-      #karaPanel img{max-width:100%;max-height:calc(100dvh - 210px);border-radius:14px;border:1px solid #1e3a5f}
+      .app.mode-kara #karaPanel{display:flex;position:absolute;left:calc(var(--rail-w) + var(--names-w));right:0;top:var(--header-h);bottom:var(--tabbar-h);align-items:flex-end;justify-content:center;padding:42px 12px 8px;overflow:visible;background:var(--bg);z-index:35;pointer-events:none}
+      /* Centro da animação na mesma direção do ícone da barra superior,
+         inteira e sem bloquear os cliques da lateral */
+      #karaPanel figure{margin:0;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;transform:translateX(calc(-1 * (var(--rail-w) + var(--names-w)) / 2))}
+      #karaPanel img{min-height:0;max-width:100%;max-height:calc(100% - 24px);object-fit:contain;border-radius:14px;border:1px solid #1e3a5f}
       #karaPanel figcaption{margin-top:6px;font-size:.72rem;font-weight:700;letter-spacing:.04em;color:var(--muted)}
       .corpo-fig svg{height:100%;width:auto;max-width:100%;display:block}
 
@@ -686,6 +705,8 @@
       @media (max-width:640px){
         :root{--rail-w:84px;--header-h:54px;--names-w:76px}
         .body-name{font-size:.56rem}
+        .body-name.dna-base{font-size:.62rem}
+        .dna-helix{left:auto;right:6px;width:30px}
         body{padding:8px 6px max(8px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
         .board{padding:6px;border-radius:20px}
         .app{border-radius:15px;height:calc(100dvh - 158px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));min-height:400px}
@@ -719,7 +740,7 @@
         .rail{padding:10px 3px 9px 8px}
         .rail-item{padding:6px 1px;gap:4px;border-radius:10px}
         .rail-item .lbl{font-size:.46rem;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
-        .body-ico{right:-24px;width:20px;height:20px}
+        .body-ico{right:1px;width:20px;height:20px}
         .body-ico svg{width:13px;height:13px}
         .rail-sec{font-size:.42rem;letter-spacing:.08em}
         .rail-foot .ver{font-size:.56rem}
@@ -909,12 +930,9 @@
     </section>
 
     <!-- Barra inferior tipo aplicativo -->
-    <nav class="tabbar" aria-label="K-ORPO e K-ARA">
+    <nav class="tabbar" aria-label="Chat do K-A.I">
       <span class="tab-spacer left" aria-hidden="true"></span>
-      <button class="tab-btn" type="button" data-tab="korpo" aria-pressed="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.4" r="2.4"/><path d="M12 8v5.2M6.8 10.2 12 8.8l5.2 1.4M9.2 21l2.8-7.8L14.8 21"/></svg>
-        <span>K-ORPO</span>
-      </button>
+      <span class="tab-spacer names" aria-hidden="true"></span>
       <button id="kaiMini" type="button" aria-label="Abrir chat do K-A.I"><span class="dot"></span><span>Fala comigo…</span></button>
       <button class="tab-btn" id="kaiTab" type="button" data-tab="kai" aria-pressed="false" aria-label="K-A.I">
         <span id="kaiTabIco"></span>
@@ -1309,9 +1327,10 @@
       var BADGE_PAGE = { sistema:'sistema', ktp:'ktp', afort:'afortunado', alma:'alma',
         loja:'loja', delivery:'delivery' };
       function openIa(name, badgeKey, desc){
+        document.body.classList.toggle('show-body', badgeKey === 'sok');
         if(badgeKey === 'korvil'){
-          exitAnim(); setHeader('korvil','KORVIL','Todas juntas');
-          activeTab = 'home'; markTab(); navigate('home'); return;
+          showAnim('animacoes/corpo-com-armadura.gif','CORPO COM ARMADURA','korvil','KORVIL','Todas juntas');
+          activeTab = 'kara'; markTab(); return;
         }
         if(badgeKey === 'kara'){
           showAnim('animacoes/corpo-com-armadura.gif','CORPO COM ARMADURA','korvil','KORVIL','Todas juntas');
@@ -1409,7 +1428,16 @@
         loja:      ['Armadura', '#c084fc', '<path d="M8.4 3.4 4.6 5.6 6 10l1.8-.8v11.6h8.4V9.2L18 10l1.4-4.4-3.8-2.2a4.6 4.6 0 0 1-7.2 0z" fill="currentColor" stroke="none"/><path d="M12 8.2v12.6M7.8 13.4h8.4" stroke="#3b145e" stroke-width="1.3"/>'],
         kuantus:   ['Sangue', '#ef4444', '<path d="M12 2.6s6.2 7.2 6.2 12a6.2 6.2 0 0 1-12.4 0C5.8 9.8 12 2.6 12 2.6z" fill="currentColor" stroke="none"/><path d="M8.8 14.6a3.4 3.4 0 0 0 2.4 3.6" stroke="#ffc9c9" stroke-width="1.5"/>']
       };
+      var DNA_SIGLAS = {alma:['T','#ffffff'], afort:['G','#808080'], ktp:['A','#000000'], sistema:['C','#00ffff']};
       function bodyIcon(badgeKey){
+        if(badgeKey === 'korvil'){
+          return '<span class="body-ico dna-name" role="img" aria-label="DNA" title="DNA" style="color:#7fe7ff">DNA</span>';
+        }
+        var sig = DNA_SIGLAS[badgeKey];
+        if(sig){
+          return '<span class="body-ico dna-sigla" role="img" aria-label="' + sig[0] + '" title="' + sig[0]
+            + '" style="color:' + sig[1] + ';text-shadow:0 0 8px ' + (sig[1] === '#000000' ? 'rgba(255,255,255,.9)' : sig[1]) + '">' + sig[0] + '</span>';
+        }
         var b = BODY_ICONS[badgeKey];
         if(!b) return '';
         return '<span class="body-ico' + (badgeKey === 'genesis' ? ' genesis' : '')
@@ -1426,39 +1454,73 @@
          sem mexer na ordem nem nas edições salvas */
       function ensureBodyIcons(){
         railList.querySelectorAll('.rail-item').forEach(function(item){
-          if(!item.querySelector('.body-ico')){
+          var oldIco = item.querySelector('.body-ico');
+          var wantDna = item.dataset.badge === 'korvil' ? 'dna-name'
+            : (DNA_SIGLAS[item.dataset.badge] ? 'dna-sigla' : null);
+          if(wantDna && oldIco && !oldIco.classList.contains(wantDna)){
+            oldIco.outerHTML = bodyIcon(item.dataset.badge);
+          } else if(!oldIco){
             item.insertAdjacentHTML('beforeend', bodyIcon(item.dataset.badge));
           }
         });
       }
       /* Nomes ditados por ele para o menuzinho à direita da lateral.
-         Nos 4 setores, só a inicial da base do DNA. Quem ele não ditou
-         fica só com o espaço, sem texto inventado. */
+         Nome DNA e siglas ficam ao lado direito dos ícones da lateral;
+         aqui, do outro lado direito, só a hélice girando. Quem ele não
+         ditou fica só com o espaço, sem texto inventado. */
       var BODY_NAMES = {
-        korvil:['DNA',1], alma:['T',1], afort:['G',1], ktp:['A',1], sistema:['C',1],
         estrutuario:['Esqueleto'], kuantus:['Sangue'], sok:['Corpo'],
         alfa:['Cabeça'], klone:['Orelha'], kor:['Olhos'], kbd:['Nariz'],
         konversa:['Boca'], armagedom:['Coração'], forja:['Colar'],
         delivery:['Estômago'], kai:['Braço'], keditor:['Mãos'],
         apocalipse:['Pernas'], omega:['Pés'], loja:['Roupa']
       };
+      /* Helice do DNA: duas fitas + degraus, neon holografico.
+         Gira devagarinho so no CSS (dnaTurn), sem pesar. */
+      var DNA_HELIX = '<svg viewBox="0 0 40 120" preserveAspectRatio="none" aria-hidden="true">'
+        + '<defs><linearGradient id="dnaCores" x1="0" y1="0" x2="0" y2="1">'
+        + '<stop offset="0" stop-color="#ffffff"/><stop offset=".33" stop-color="#808080"/>'
+        + '<stop offset=".66" stop-color="#000000"/><stop offset="1" stop-color="#00ffff"/>'
+        + '</linearGradient></defs>'
+        + '<path d="M20 0 C36 10 36 20 20 30 C4 40 4 50 20 60 C36 70 36 80 20 90 C4 100 4 110 20 120" fill="none" stroke="url(#dnaCores)" stroke-width="2.4" stroke-linecap="round"/>'
+        + '<path d="M20 0 C4 10 4 20 20 30 C36 40 36 50 20 60 C4 70 4 80 20 90 C36 100 36 110 20 120" fill="none" stroke="url(#dnaCores)" stroke-width="2.4" stroke-linecap="round" opacity=".65"/>'
+        + '<g stroke-width="1.6" stroke-linecap="round" opacity=".85">'
+        + '<path d="M13 7.5h14M8.5 15h23M13 22.5h14" stroke="#ffffff"/>'
+        + '<path d="M13 37.5h14M8.5 45h23M13 52.5h14" stroke="#808080"/>'
+        + '<path d="M13 67.5h14M8.5 75h23M13 82.5h14" stroke="#000000" style="filter:drop-shadow(0 0 2px rgba(255,255,255,.9))"/>'
+        + '<path d="M13 97.5h14M8.5 105h23M13 112.5h14" stroke="#00ffff"/></g>'
+        + '<circle cx="27" cy="7.5" r="1.8" fill="#ffffff"/><circle cx="13" cy="22.5" r="1.8" fill="#ffffff"/>'
+        + '<circle cx="27" cy="37.5" r="1.8" fill="#808080"/><circle cx="13" cy="52.5" r="1.8" fill="#808080"/>'
+        + '<circle cx="27" cy="67.5" r="1.8" fill="#000000" stroke="rgba(255,255,255,.85)" stroke-width=".5"/><circle cx="13" cy="82.5" r="1.8" fill="#000000" stroke="rgba(255,255,255,.85)" stroke-width=".5"/>'
+        + '<circle cx="27" cy="97.5" r="1.8" fill="#00ffff"/><circle cx="13" cy="112.5" r="1.8" fill="#00ffff"/></svg>';
       function syncBodyNames(){
         var list = document.getElementById('railList');
         var box = document.getElementById('bodyNamesList');
         if(!list || !box) return;
         var html = '';
+        var y = 14, almaTop = null, sistemaBottom = null; /* 14 = respiro do topo da lista */
         Array.prototype.forEach.call(list.children, function(ch){
           var h = ch.offsetHeight || 0;
           if(ch.classList.contains('rail-div')){
             html += '<div class="body-name div" style="height:' + (h + 10) + 'px" aria-hidden="true"></div>';
+            y += h + 10 + 4;
           } else if(ch.classList.contains('rail-item')){
             var n = BODY_NAMES[ch.dataset.badge];
-            html += '<div class="body-name' + (n && n[1] ? ' dna-base' : '') + '" style="height:' + h + 'px">'
+            if(ch.dataset.badge === 'alma') almaTop = y;
+            if(ch.dataset.badge === 'sistema') sistemaBottom = y + h;
+            html += '<div class="body-name' + (n && n[1] ? ' dna-base' : '') + '" style="height:' + h + 'px'
+              + (n && n[2] ? ';color:' + n[2] + ';text-shadow:0 0 8px ' + (n[2] === '#000000' ? 'rgba(255,255,255,.85)' : n[2]) : '') + '">'
               + (n ? n[0] : '') + '</div>';
+            y += h + 4;
           } else {
             html += '<div class="body-name" style="height:' + h + 'px" aria-hidden="true"></div>';
+            y += h + 4;
           }
         });
+        if(almaTop !== null && sistemaBottom !== null && sistemaBottom > almaTop){
+          html += '<div class="dna-helix" aria-hidden="true" style="top:' + almaTop
+            + 'px;height:' + (sistemaBottom - almaTop) + 'px">' + DNA_HELIX + '</div>';
+        }
         box.innerHTML = html;
         box.style.transform = 'translateY(' + (-list.scrollTop) + 'px)';
       }
@@ -1542,7 +1604,7 @@
       if(karaTop && !karaTop.dataset.ready){
       karaTop.dataset.ready = '1';
       karaTop.innerHTML = BADGES.kara(34);
-      document.getElementById('kaiTabIco').innerHTML = BADGES.kai(32);
+      document.getElementById('kaiTabIco').innerHTML = KAI_AVATAR; /* mesmo ícone original do Kai da lateral, mesmo tamanho 46px */
       document.getElementById('kaiHeadIco').innerHTML = BADGES.kai(36);
       karaTop.addEventListener('click', function(){
         showAnim('animacoes/corpo-com-armadura.gif','CORPO COM ARMADURA','korvil','KORVIL','Todas juntas');
@@ -1594,7 +1656,6 @@
           var tab = b.getAttribute('data-tab');
           if(tab === 'kai'){ toggleKaiPanel(); return; }
           activeTab = tab;
-          if(tab === 'korpo') showAnim('animacoes/armadura.gif','ARMADURA','sok','S.O.K','Corpo completo');
           markTab();
         });
       });
