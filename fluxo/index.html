@@ -167,14 +167,14 @@
          KOD código e logo depois o Konector conexão, e assim por diante,
          sem mexer na ordem nem nas edições dele. */
       .body-ico{
-        position:absolute;right:2px;top:50%;transform:translateY(-50%);
+        position:absolute;right:-28px;top:50%;transform:translateY(-50%);
         width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
         background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
         pointer-events:none;z-index:2;
       }
       .body-ico svg{width:15px;height:15px;display:block}
-      .body-ico.dna-name{width:auto;height:auto;border-radius:999px;padding:2px 5px;font-size:.52rem;font-weight:800;letter-spacing:.04em;line-height:1}
-      .body-ico.dna-sigla{width:20px;height:20px;font-size:.62rem;font-weight:800;line-height:1}
+      .body-ico.dna-name{width:24px;height:24px;border-radius:50%;padding:0;font-size:.44rem;font-weight:800;letter-spacing:0;line-height:1}
+      .body-ico.dna-sigla{width:24px;height:24px;font-size:.62rem;font-weight:800;line-height:1}
       /* Corpo/partes só aparecem ao clicar no ícone do S.O.K.;
          nome DNA, siglas e hélice girando ficam sempre */
       /* iconezinhos ao lado de cada logo, sempre, nas mesmas direcoes */
@@ -638,7 +638,8 @@
         .rail{padding:10px 3px 9px 8px}
         .rail-item{padding:6px 1px;gap:4px;border-radius:10px}
         .rail-item .lbl{font-size:.46rem;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
-        .body-ico{right:1px;width:20px;height:20px}
+        .body-ico{right:-24px;width:20px;height:20px}
+        .body-ico.dna-name,.body-ico.dna-sigla{width:20px;height:20px}
         .body-ico svg{width:13px;height:13px}
         .rail-sec{font-size:.42rem;letter-spacing:.08em}
         .rail-foot .ver{font-size:.56rem}
