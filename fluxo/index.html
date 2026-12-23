@@ -120,14 +120,23 @@
          KORVIL ate SISTEMA K embaixo; por enquanto numeros do
          K-ALMA (4) ate SISTEMA K (1), clicaveis */
       #elevadorPanel{position:absolute;left:var(--rail-w);width:var(--names-w);z-index:45;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 0;background:rgba(7,9,12,.88);border-right:1px solid rgba(0,229,255,.25)}
-      body.torre-open[data-torre-tab="interna"] #elevadorPanel{display:flex}
+      body.torre-open[data-torre-tab="interna"] #elevadorPanel,body.torre-open[data-torre-tab="ra"] #elevadorPanel{display:flex}
       #elevadorPanel button{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(0,229,255,.35);color:#dff6ff;font-size:1rem;font-weight:800;box-shadow:0 0 10px rgba(0,229,255,.18)}
       #elevadorPanel button.active{background:rgba(0,229,255,.2);border-color:#00e5ff;color:#fff;box-shadow:0 0 16px rgba(0,229,255,.65)}
       /* RA (realidade aumentada): bonequinho por cima da camera;
          sem camera, bonequinho no fundo escuro */
       #raPanel{position:absolute;inset:0;display:none;overflow:hidden;background:#000}
       body.torre-open[data-torre-tab="ra"] #raPanel{display:block}
-      body.torre-open[data-torre-tab="ra"] #torreFrame{visibility:hidden}
+      body.torre-open[data-torre-tab="ra"] #torreFrame{visibility:visible}
+      /* RA mistura externa+interna: a torre fica atras, a camera
+         por cima meio transparente e o bonequinho na frente */
+      #raPanel{pointer-events:none}
+      #raVideo{opacity:.55}
+      #raBonequinho{pointer-events:auto}
+      /* 1a/2a/3a pessoa embaixo, pequenininho, sem atrapalhar a visao */
+      #raPessoa{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto;z-index:3}
+      #raPessoa button{background:rgba(8,10,14,.82);border:1px solid rgba(0,229,255,.4);color:#dff6ff;border-radius:999px;padding:6px 12px;font-size:.74rem;font-weight:800;min-height:2rem}
+      #raPessoa button.active{background:rgba(0,229,255,.22);border-color:#00e5ff;color:#fff}
       #raVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
       /* Porta A, primeira entrada da torre: bonequinho comeca na
          direcao dela, sempre em primeira pessoa */
@@ -744,6 +753,11 @@
         <video id="raVideo" autoplay playsinline muted></video>
         <div id="raPortaA" aria-hidden="true"><b>PORTA A</b></div>
         <img id="raBonequinho" src="animacoes/corpo-com-armadura.gif" alt="Bonequinho KORVIL" draggable="false">
+        <div id="raPessoa" role="group" aria-label="Pessoa da câmera">
+          <button type="button" data-pessoa="1" class="active">1ª</button>
+          <button type="button" data-pessoa="2">2ª</button>
+          <button type="button" data-pessoa="3">3ª</button>
+        </div>
       </div>
     </section>
 
@@ -1282,7 +1296,7 @@
           document.body.classList.remove('show-body');
           if(document.body.dataset.torreTab === 'externa' && window.__torreIaExterna){
             window.__torreIaExterna(badgeKey);
-          } else if(document.body.dataset.torreTab === 'interna' && window.__torreIaInterna){
+          } else if((document.body.dataset.torreTab === 'interna' || document.body.dataset.torreTab === 'ra') && window.__torreIaInterna){
             window.__torreIaInterna(badgeKey);
           } else if(badgeKey === 'korvil' && window.__torreExterna) window.__torreExterna();
           return;
@@ -2699,7 +2713,7 @@
       };
       function setTorreTab(tab, reload){
         document.body.dataset.torreTab = tab;
-        if(tab === 'interna') requestAnimationFrame(positionElevador);
+        if(tab === 'interna' || tab === 'ra') requestAnimationFrame(positionElevador);
         if(tab === 'ra'){ startRa(); }
         else {
           stopRa();
@@ -2727,6 +2741,22 @@
         if(raStream){ raStream.getTracks().forEach(function(t){ t.stop(); }); raStream = null; }
         document.getElementById('raVideo').srcObject = null;
       }
+      /* Mudar 1a/2a/3a pessoa: 1a na Porta A, 2a de ladinho,
+         3a bonequinho inteiro atras. Animacao leve (GIF leve do
+         K-ONVERTOR, so transform, sem travar) */
+      function setPessoa(n){
+        var boneco = document.getElementById('raBonequinho');
+        document.querySelectorAll('#raPessoa button').forEach(function(b){
+          b.classList.toggle('active', b.dataset.pessoa === n);
+        });
+        boneco.style.top = 'auto';
+        if(n === '1'){ boneco.style.left='50%'; boneco.style.bottom='4%'; boneco.style.height='72%'; boneco.style.transform='translateX(-50%)'; }
+        if(n === '2'){ boneco.style.left='72%'; boneco.style.bottom='3%'; boneco.style.height='46%'; boneco.style.transform='translateX(-50%)'; }
+        if(n === '3'){ boneco.style.left='50%'; boneco.style.bottom='2%'; boneco.style.height='88%'; boneco.style.transform='translateX(-50%)'; }
+      }
+      document.querySelectorAll('#raPessoa button').forEach(function(b){
+        b.addEventListener('click', function(){ setPessoa(b.dataset.pessoa); });
+      });
       (function(){
         var boneco = document.getElementById('raBonequinho');
         var drag = null;
