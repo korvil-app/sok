@@ -141,7 +141,7 @@
         scrollbar-width:none;overscroll-behavior:contain;
         -webkit-overflow-scrolling:touch;touch-action:pan-y;
         /* respiro grande entre as logos e os ícones do corpo da direita */
-        padding-right:32px;padding-bottom:10px;
+        padding-right:32px;padding-bottom:118px;
       }
       .rail-list::-webkit-scrollbar{width:0;height:0;display:none}
       .rail-sec{
@@ -212,11 +212,11 @@
       .body-name.div{padding:0}
       /* Barra das partes do corpo ao lado da lateral: só ao clicar no S.O.K. */
       .block.dragging.to-board .body-ico{display:none}
-      .rail-foot{margin-top:auto;text-align:center;width:100%;border-top:1px solid rgba(0,229,255,.25);padding-top:10px}
+      .rail-foot{position:absolute;left:2px;bottom:6px;z-index:5;text-align:center;width:calc(var(--rail-w) - 22px);border-top:1px solid rgba(0,229,255,.25);padding-top:8px;background:#070809}
       .rail-foot .ver{font-size:.68rem;font-weight:700;color:#c8ced3}
       .rail-foot .date{font-size:.66rem;color:var(--muted-2);margin-top:2px}
       .install-btn{
-        margin-top:16px;width:100%;padding:9px 4px;border-radius:10px;
+        margin-top:8px;width:100%;padding:9px 4px;border-radius:10px;
         background:linear-gradient(135deg,#19b8e6,#0e7fd6);color:#fff;
         font-size:.6rem;font-weight:800;letter-spacing:.05em;line-height:1.3;
       }
