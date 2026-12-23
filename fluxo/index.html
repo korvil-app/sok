@@ -128,7 +128,7 @@
       /* Barra lateral afastada e com respiro: mais larga, logos longe da
          faixa da direita, onde ficam os ícones das partes do corpo */
       .rail{
-        position:absolute;left:0;top:var(--header-h);bottom:var(--tabbar-h);width:var(--rail-w);z-index:30;
+        position:absolute;left:0;top:var(--header-h);bottom:var(--tabbar-h);width:var(--rail-w);z-index:46;
         border-right:1px solid var(--line-soft);background:#070809;
         display:flex;flex-direction:column;align-items:center;padding:14px 4px 12px 12px;gap:4px;
       }
@@ -141,7 +141,7 @@
         scrollbar-width:none;overscroll-behavior:contain;
         -webkit-overflow-scrolling:touch;touch-action:pan-y;
         /* respiro grande entre as logos e os ícones do corpo da direita */
-        padding-right:32px;padding-bottom:118px;
+        padding-right:32px;padding-bottom:58px;
       }
       .rail-list::-webkit-scrollbar{width:0;height:0;display:none}
       .rail-sec{
@@ -214,7 +214,7 @@
       .body-name.div{padding:0}
       /* Barra das partes do corpo ao lado da lateral: só ao clicar no S.O.K. */
       .block.dragging.to-board .body-ico{display:none}
-      .rail-foot{position:absolute;left:2px;bottom:6px;z-index:5;text-align:center;width:calc(var(--rail-w) - 22px);border-top:1px solid rgba(0,229,255,.25);padding-top:8px;background:#070809}
+      .rail-foot{position:absolute;left:2px;bottom:-46px;z-index:5;text-align:center;width:calc(var(--rail-w) - 22px);border-top:1px solid rgba(0,229,255,.25);padding-top:8px;background:#070809}
       .rail-foot .ver{font-size:.68rem;font-weight:700;color:#c8ced3}
       .rail-foot .date{font-size:.66rem;color:var(--muted-2);margin-top:2px}
       .install-btn{
