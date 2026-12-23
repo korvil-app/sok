@@ -123,6 +123,13 @@
       body.torre-open[data-torre-tab="interna"] #elevadorPanel{display:flex}
       #elevadorPanel button{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(0,229,255,.35);color:#dff6ff;font-size:1rem;font-weight:800;box-shadow:0 0 10px rgba(0,229,255,.18)}
       #elevadorPanel button.active{background:rgba(0,229,255,.2);border-color:#00e5ff;color:#fff;box-shadow:0 0 16px rgba(0,229,255,.65)}
+      /* RA (realidade aumentada): bonequinho por cima da camera;
+         sem camera, bonequinho no fundo escuro */
+      #raPanel{position:absolute;inset:0;display:none;overflow:hidden;background:#000}
+      body.torre-open[data-torre-tab="ra"] #raPanel{display:block}
+      body.torre-open[data-torre-tab="ra"] #torreFrame{visibility:hidden}
+      #raVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+      #raBonequinho{position:absolute;left:50%;bottom:4%;height:72%;transform:translateX(-50%);cursor:grab;touch-action:none;filter:drop-shadow(0 10px 24px rgba(0,0,0,.7))}
       /* destaque circular da Central: 88x88, topo 4px, fundo circular em
          gradiente até o topo; borda azul só no arco inferior, encostando
          nas linhas azuis das laterais, sem subir pelas laterais */
@@ -712,6 +719,7 @@
       <div id="torreTabs" role="tablist" aria-label="Torre externa ou interna">
         <button id="torreExtBtn" type="button" role="tab" class="active">EXTERNA</button>
         <button id="torreIntBtn" type="button" role="tab">INTERNA</button>
+        <button id="torreRaBtn" type="button" role="tab">RA</button>
       </div>
       <button id="saveDlBtn" type="button" role="menuitem">Salvar tela como está<small>Baixar o arquivo completo, com a tela do jeito que está</small></button>
       <button id="saveCpBtn" type="button" role="menuitem">Copiar código completo<small>Copiar todo o código, com a tela do jeito que está</small></button>
@@ -728,6 +736,10 @@
     <section id="torrePanel" aria-label="Torre K" aria-hidden="true">
       <button id="torreClose" type="button" aria-label="Fechar a Torre" title="Fechar a Torre">✕</button>
       <iframe id="torreFrame" title="Torre K" loading="lazy"></iframe>
+      <div id="raPanel" aria-label="Realidade aumentada">
+        <video id="raVideo" autoplay playsinline muted></video>
+        <img id="raBonequinho" src="animacoes/corpo-com-armadura.gif" alt="Bonequinho KORVIL" draggable="false">
+      </div>
     </section>
 
     <main>
@@ -2683,11 +2695,46 @@
       function setTorreTab(tab, reload){
         document.body.dataset.torreTab = tab;
         if(tab === 'interna') requestAnimationFrame(positionElevador);
-        var url = TORRE_URL[tab];
-        if(reload || torreFrame.getAttribute('src') !== url) torreFrame.setAttribute('src', url);
+        if(tab === 'ra'){ startRa(); }
+        else {
+          stopRa();
+          var url = TORRE_URL[tab];
+          if(reload || torreFrame.getAttribute('src') !== url) torreFrame.setAttribute('src', url);
+        }
         document.getElementById('torreExtBtn').classList.toggle('active', tab === 'externa');
         document.getElementById('torreIntBtn').classList.toggle('active', tab === 'interna');
+        document.getElementById('torreRaBtn').classList.toggle('active', tab === 'ra');
       }
+      /* RA: camera atras (se ele permitir) e o bonequinho na frente,
+         da para arrastar o bonequinho pela tela */
+      var raStream = null;
+      function startRa(){
+        var video = document.getElementById('raVideo');
+        if(raStream || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})
+          .then(function(stream){ raStream = stream; video.srcObject = stream; })
+          .catch(function(){ /* sem camera: bonequinho no fundo escuro */ });
+      }
+      function stopRa(){
+        if(raStream){ raStream.getTracks().forEach(function(t){ t.stop(); }); raStream = null; }
+        document.getElementById('raVideo').srcObject = null;
+      }
+      (function(){
+        var boneco = document.getElementById('raBonequinho');
+        var drag = null;
+        boneco.addEventListener('pointerdown', function(e){
+          drag = {x:e.clientX, y:e.clientY, left:boneco.offsetLeft, top:boneco.offsetTop};
+          boneco.setPointerCapture(e.pointerId);
+        });
+        boneco.addEventListener('pointermove', function(e){
+          if(!drag) return;
+          boneco.style.left = (drag.left + e.clientX - drag.x) + 'px';
+          boneco.style.top = (drag.top + e.clientY - drag.y) + 'px';
+          boneco.style.bottom = 'auto';
+          boneco.style.transform = 'none';
+        });
+        boneco.addEventListener('pointerup', function(){ drag = null; });
+      })();
       window.__torreExterna = function(){ setTorreTab('externa', true); };
       /* Na aba externa, clicar numa IA mostra so a parte mais
          externa dela, por enquanto dos 4 setores e do KORVIL */
@@ -2749,8 +2796,13 @@
         if(!document.body.classList.contains('torre-open')) return;
         if(e.target.closest && e.target.closest('input,textarea,select')) return;
         var tab = document.body.dataset.torreTab;
-        if(e.key === 'ArrowLeft'){ e.preventDefault(); setTorreTab('externa'); return; }
-        if(e.key === 'ArrowRight'){ e.preventDefault(); setTorreTab('interna'); return; }
+        if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+          e.preventDefault();
+          var abas = ['externa','interna','ra'];
+          var ai = abas.indexOf(tab); if(ai < 0) ai = 0;
+          ai = (ai + (e.key === 'ArrowRight' ? 1 : -1) + abas.length) % abas.length;
+          setTorreTab(abas[ai]); return;
+        }
         if(e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
         e.preventDefault();
         var i = TORRE_ORDEM.indexOf(document.body.dataset.torreIa);
@@ -2765,10 +2817,11 @@
         torrePanel.classList.toggle('open', open);
         torrePanel.setAttribute('aria-hidden', open ? 'false' : 'true');
         document.body.classList.toggle('torre-open', open);
-        if(!open) document.body.classList.remove('show-body');
+        if(!open){ document.body.classList.remove('show-body'); stopRa(); }
       }
       document.getElementById('torreExtBtn').addEventListener('click', function(){ closeSaveMenu(); setTorreTab('externa'); });
       document.getElementById('torreIntBtn').addEventListener('click', function(){ closeSaveMenu(); setTorreTab('interna'); });
+      document.getElementById('torreRaBtn').addEventListener('click', function(){ closeSaveMenu(); setTorreTab('ra'); });
       document.getElementById('torreBtn').addEventListener('click', function(){
         closeSaveMenu();
         setTorre(!torrePanel.classList.contains('open'));
