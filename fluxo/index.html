@@ -150,6 +150,7 @@
         text-align:center;margin:8px 0 2px;width:100%;
       }
       .rail-sec:first-child{margin-top:0}
+      .rail-div{width:70%;height:1px;flex:none;margin:7px 0 3px;background:linear-gradient(90deg,transparent,rgba(0,229,255,.55),transparent)}
       .rail-item{
         width:100%;flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;
         padding:7px 2px;border-radius:14px;color:var(--muted);touch-action:none;
@@ -1182,7 +1183,7 @@
          setores debaixo do KORVIL. O resto fica como estava, sem
          apagar nem voltar excluído. */
       var RAIL_STRUCT = [
-        ['KORVIL','korvil','Todas juntas'],['GENESIS','genesis','Criação'],['ESCRITUARIO','escrituario','Dedos'],['K-O.D','kod','Linguagem'],['K-ONECTOR','konector','Conexões · dentro do K-O.D'],['ESTRUTUARIO','estrutuario','Esqueleto'],
+        ['GENESIS','genesis','Criação'],['ESCRITUARIO','escrituario','Dedos'],['K-O.D','kod','Linguagem'],['K-ONECTOR','konector','Conexões · dentro do K-O.D'],['ESTRUTUARIO','estrutuario','Esqueleto'],
         ['K-UANTUS','kuantus','Sangue'],['S.O.K','sok','Corpo completo'],['ALFA','alfa','Cabeça'],['K-LONE','klone','Ouvidos'],['K-O.R','kor','Olhos'],
         ['K-B.D','kbd','Banco de dados'],['K-ONVERSA','konversa','Boca e voz'],['ARMAGEDOM','armagedom','Coração'],['FORJA','forja','Núcleo'],['K-OMFOME','delivery','Peça comida em segundos'],['K-A.I','kai','Arquiteto'],
         ['K-EDITOR','keditor','Mãos'],['APOCALIPSE','apocalipse','Pernas'],['OMEGA','omega','Pés'],
@@ -1249,14 +1250,21 @@
       }
       var rail = document.getElementById('rail');
       rail.setAttribute('aria-label','Estrutura das IAs');
+      /* Topo da lateral: KORVIL e os 4 setores, traço de divisão,
+         depois GENESIS e os outros na ordem que já estavam */
+      var RAIL_TOP = [
+        ['KORVIL','korvil','Todas juntas'],['K-ALMA','alma','Saúde & Bem-estar Holístico'],
+        ['K-AFORTUNADO','afort','Empreendedorismo & Finanças'],['K-TP','ktp','Fitness & Performance Total'],
+        ['SISTEMA K','sistema','Serviços Gerais & Profissionais']
+      ];
       rail.innerHTML = '<div class="rail-scroll-wrap">'
-      + '<div class="rail-list" id="railList" tabindex="0" aria-label="Lista das IAs, role para cima e para baixo"><div class="rail-sec">CORPO</div>'
+      + '<div class="rail-list" id="railList" tabindex="0" aria-label="Lista das IAs, role para cima e para baixo">'
+      + RAIL_TOP.map(function(ia){
+          return railItem(ia[0], BADGES[ia[1]](46), ia[1], ia[2]);
+        }).join('')
+      + '<div class="rail-div" aria-hidden="true"></div>'
       + RAIL_STRUCT.map(function(ia){
           return railItem(ia[0], ia[1] === 'kai' ? KAI_AVATAR : BADGES[ia[1]](46), ia[1], ia[2]);
-        }).join('')
-      + '<div class="rail-sec">SETORES</div>'
-      + SERVICES.map(function(s){
-          return railItem(s.name, BADGES[s.badge](46), s.badge, s.desc);
         }).join('')
       + '</div>'
       + '</div>'
