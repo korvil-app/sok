@@ -468,6 +468,7 @@
       .tab-btn svg{width:23px;height:23px;display:block}
       .tab-btn:hover{color:#dfe6ea}
       .tab-btn.active{color:#00e5ff}
+      .tab-spacer{flex:1}
       .tab-btn.active::after{
         content:"";position:absolute;bottom:5px;width:26px;height:3px;border-radius:2px;
         background:#00e5ff;box-shadow:0 0 9px rgba(0,229,255,.9);
@@ -497,10 +498,10 @@
 
       /* K-ARA: animações originais dos modelos, coladas sem mudar */
       #karaPanel{display:none}
-      .app.mode-kara .rail,.app.mode-kara main,.app.mode-kara #corpoPanel{display:none}
-      .app.mode-kara #karaPanel{display:flex;gap:12px;align-items:center;justify-content:center;padding:12px;overflow:hidden}
-      #karaPanel figure{margin:0;flex:1 1 0;min-width:0;text-align:center}
-      #karaPanel img{max-width:100%;max-height:calc(100dvh - 190px);border-radius:14px;border:1px solid #1e3a5f}
+      .app.mode-kara main,.app.mode-kara #corpoPanel{display:none}
+      .app.mode-kara #karaPanel{display:flex;position:absolute;left:var(--rail-w);right:0;top:var(--header-h);bottom:var(--tabbar-h);align-items:center;justify-content:center;padding:12px;overflow:hidden;background:var(--bg);z-index:20}
+      #karaPanel figure{margin:0;min-width:0;text-align:center}
+      #karaPanel img{max-width:100%;max-height:calc(100dvh - 210px);border-radius:14px;border:1px solid #1e3a5f}
       #karaPanel figcaption{margin-top:6px;font-size:.72rem;font-weight:700;letter-spacing:.04em;color:var(--muted)}
       .corpo-fig svg{height:100%;width:auto;max-width:100%;display:block}
 
@@ -582,7 +583,7 @@
       <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu de salvar" aria-haspopup="menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
-      <div class="header-logo block" id="headerLogo" role="img" aria-label="KORVIL" tabindex="0"></div>
+      <div class="header-logo block" id="headerLogo" role="img" aria-label="GENESIS" tabindex="0"></div>
       <div class="icon-btn profile-btn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>
       </div>
@@ -701,17 +702,13 @@
 
 
     <!-- K-ARA: animações originais, exatamente como foram mandadas -->
-    <section id="karaPanel" aria-label="K-ARA">
-      <figure><img src="animacoes/armadura.gif" alt="Armadura"><figcaption>ARMADURA</figcaption></figure>
-      <figure><img src="animacoes/corpo-com-armadura.gif" alt="Corpo com armadura"><figcaption>CORPO COM ARMADURA</figcaption></figure>
+    <section id="karaPanel" aria-label="Animação">
+      <figure><img id="animImg" src="animacoes/armadura.gif" alt="Armadura"><figcaption id="animCap">ARMADURA</figcaption></figure>
     </section>
 
     <!-- Barra inferior tipo aplicativo -->
-    <nav class="tabbar" aria-label="SISTEMA, K-ORPO e K-ARA">
-      <button class="tab-btn active" type="button" data-tab="sistema" aria-pressed="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>
-        <span>SISTEMA</span>
-      </button>
+    <nav class="tabbar" aria-label="K-ORPO e K-ARA">
+      <span class="tab-spacer" aria-hidden="true"></span>
       <button class="tab-btn" type="button" data-tab="korpo" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.4" r="2.4"/><path d="M12 8v5.2M6.8 10.2 12 8.8l5.2 1.4M9.2 21l2.8-7.8L14.8 21"/></svg>
         <span>K-ORPO</span>
@@ -1060,12 +1057,9 @@
       var homeState = null;
 
       function homeHTML(){
-        var svc = SERVICES.map(function(s){
-          return '<div class="card svc-card block" tabindex="0" data-badge="'+s.badge+'" data-name="'+s.name+'" data-desc="'+s.desc+'">' + PENCIL + DEL
-            + BADGES[s.badge](62)
-            + '<span class="name">'+s.name+'</span>'
-            + '<span class="desc">'+s.desc+'</span></div>';
-        }).join('');
+        /* Página inicial: nada embaixo por enquanto; os setores ficam
+           só na barra lateral esquerda */
+        var svc = '';
         /* Extensões e o texto Extensões: ele já excluiu da tela e salvou
            assim — nunca voltam numa versão nova. K.L e K-OMFOME seguem
            no menu lateral; só entram no quadro se ele arrastar para cá —
@@ -1135,6 +1129,15 @@
       var BADGE_PAGE = { sistema:'sistema', ktp:'ktp', afort:'afortunado', alma:'alma',
         loja:'loja', delivery:'delivery' };
       function openIa(name, badgeKey, desc){
+        if(badgeKey === 'korvil'){
+          exitAnim(); setHeader('korvil','KORVIL','Todas juntas');
+          activeTab = 'home'; markTab(); navigate('home'); return;
+        }
+        if(badgeKey === 'sok'){
+          showAnim('animacoes/armadura.gif','ARMADURA','sok','S.O.K','Corpo completo');
+          activeTab = 'korpo'; markTab(); return;
+        }
+        exitAnim();
         var page = BADGE_PAGE[badgeKey];
         if(page){ navigate(page); return; }
         if(current === 'home') homeState = view.innerHTML;
@@ -1179,11 +1182,11 @@
          setores debaixo do KORVIL. O resto fica como estava, sem
          apagar nem voltar excluído. */
       var RAIL_STRUCT = [
-        ['GENESIS','genesis','Criação'],['ESCRITUARIO','escrituario','Dedos'],['K-O.D','kod','Linguagem'],['K-ONECTOR','konector','Conexões · dentro do K-O.D'],['ESTRUTUARIO','estrutuario','Esqueleto'],
+        ['KORVIL','korvil','Todas juntas'],['GENESIS','genesis','Criação'],['ESCRITUARIO','escrituario','Dedos'],['K-O.D','kod','Linguagem'],['K-ONECTOR','konector','Conexões · dentro do K-O.D'],['ESTRUTUARIO','estrutuario','Esqueleto'],
         ['K-UANTUS','kuantus','Sangue'],['S.O.K','sok','Corpo completo'],['ALFA','alfa','Cabeça'],['K-LONE','klone','Ouvidos'],['K-O.R','kor','Olhos'],
         ['K-B.D','kbd','Banco de dados'],['K-ONVERSA','konversa','Boca e voz'],['ARMAGEDOM','armagedom','Coração'],['FORJA','forja','Núcleo'],['K-OMFOME','delivery','Peça comida em segundos'],['K-A.I','kai','Arquiteto'],
         ['K-EDITOR','keditor','Mãos'],['APOCALIPSE','apocalipse','Pernas'],['OMEGA','omega','Pés'],
-        ['K.L','loja','Marketplace oficial'],['KORVIL','korvil','Todas juntas']
+        ['K.L','loja','Marketplace oficial']
       ];
       /* No menu lateral, o Kai usa o avatar dele (corvo cibernético),
          no lugar do logo; nas outras telas segue o logo original */
@@ -1281,8 +1284,8 @@
         }).join('');
       }).join('');
 
-      document.getElementById('headerLogo').innerHTML = PENCIL + DEL + BADGES.korvil(68)
-        + '<span class="name" style="display:none">KORVIL</span><span class="desc" style="display:none">Todas juntas</span>';
+      document.getElementById('headerLogo').innerHTML = PENCIL + DEL + BADGES.genesis(68)
+        + '<span class="name" style="display:none">GENESIS</span><span class="desc" style="display:none">Criação</span>';
       document.getElementById('drawerLogo').innerHTML = BADGES.korvil(38);
       var now = new Date();
       document.getElementById('railDate').textContent =
@@ -1297,10 +1300,8 @@
          botão: ele ainda vai falar aos poucos o que muda nela, então
          clicar nela não inventa tela nova. Voltar no SISTEMA mostra a
          tela de novo do jeito que ele deixou. */
-      var viewMode = 'sistema';
-      var activeTab = 'sistema';
-      var sistemaHeaderHTML = undefined;
-      var sistemaMainScroll = 0, sistemaRailScroll = 0;
+      var viewMode = 'home';
+      var activeTab = 'home';
       function markTab(){
         document.querySelectorAll('.tab-btn').forEach(function(b){
           var on = b.getAttribute('data-tab') === activeTab;
@@ -1308,53 +1309,46 @@
           b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
       }
-      function enterCorpo(){
-        if(viewMode === 'corpo') return;
-        sistemaMainScroll = document.querySelector('main').scrollTop;
-        sistemaRailScroll = railList.scrollTop;
+      function setHeader(badgeKey, name, desc){
         var logo = document.getElementById('headerLogo');
-        sistemaHeaderHTML = logo ? logo.outerHTML : null;
-        if(logo){
-          logo.classList.remove('block', 'pressing', 'dragging');
-          logo.removeAttribute('tabindex');
-          logo.setAttribute('aria-label', 'S.O.K');
-          logo.style.transform = '';
-          logo.style.zIndex = '';
-          delete logo.dataset.dx;
-          delete logo.dataset.dy;
-          logo.innerHTML = BADGES.sok(68)
-            + '<span class="name" style="display:none">S.O.K</span><span class="desc" style="display:none">Corpo completo</span>';
-        } else {
+        if(!logo){
           document.getElementById('menuBtn').insertAdjacentHTML('afterend',
-            '<div class="header-logo" id="headerLogo" role="img" aria-label="S.O.K">'
-            + BADGES.sok(68)
-            + '<span class="name" style="display:none">S.O.K</span><span class="desc" style="display:none">Corpo completo</span></div>');
+            '<div class="header-logo block" id="headerLogo" role="img" tabindex="0"></div>');
+          logo = document.getElementById('headerLogo');
         }
-        document.getElementById('app').classList.add('mode-corpo');
-        viewMode = 'corpo';
+        logo.setAttribute('aria-label', name);
+        logo.innerHTML = PENCIL + DEL + BADGES[badgeKey](68)
+          + '<span class="name" style="display:none">' + name + '</span><span class="desc" style="display:none">' + desc + '</span>';
       }
-      function showSistema(){
-        if(viewMode !== 'corpo') return;
+      function genesisHeaderHTML(){
+        return '<div class="header-logo block" id="headerLogo" role="img" aria-label="GENESIS" tabindex="0">'
+          + PENCIL + DEL + BADGES.genesis(68)
+          + '<span class="name" style="display:none">GENESIS</span><span class="desc" style="display:none">Criação</span></div>';
+      }
+      function exitAnim(){
+        document.getElementById('app').classList.remove('mode-kara','mode-corpo');
+        if(viewMode === 'anim') viewMode = 'home';
+      }
+      function showAnim(src, cap, badgeKey, name, desc){
+        var img = document.getElementById('animImg');
+        if(img.getAttribute('src') !== src) img.setAttribute('src', src);
+        img.alt = cap;
+        document.getElementById('animCap').textContent = cap;
+        setHeader(badgeKey, name, desc);
         document.getElementById('app').classList.remove('mode-corpo');
-        var logo = document.getElementById('headerLogo');
-        if(sistemaHeaderHTML === null){
-          if(logo) logo.remove();
-        } else if(sistemaHeaderHTML !== undefined){
-          if(logo) logo.outerHTML = sistemaHeaderHTML;
-          else document.getElementById('menuBtn').insertAdjacentHTML('afterend', sistemaHeaderHTML);
-        }
-        sistemaHeaderHTML = undefined;
-        viewMode = 'sistema';
-        document.querySelector('main').scrollTop = sistemaMainScroll;
-        railList.scrollTop = sistemaRailScroll;
+        document.getElementById('app').classList.add('mode-kara');
+        viewMode = 'anim';
+      }
+      function showHome(){
+        exitAnim();
+        viewMode = 'home';
       }
       document.querySelectorAll('.tab-btn').forEach(function(b){
         b.addEventListener('click', function(){
           var tab = b.getAttribute('data-tab');
           activeTab = tab;
-          if(tab === 'korpo'){ document.getElementById('app').classList.remove('mode-kara'); enterCorpo(); }
-          else if(tab === 'sistema'){ document.getElementById('app').classList.remove('mode-kara'); showSistema(); }
-          else if(tab === 'kara'){ showSistema(); document.getElementById('app').classList.add('mode-kara'); viewMode='kara'; }
+          if(tab === 'korpo') showAnim('animacoes/armadura.gif','ARMADURA','sok','S.O.K','Corpo completo');
+          else if(tab === 'kara') showAnim('animacoes/corpo-com-armadura.gif','CORPO COM ARMADURA','korvil','KORVIL','Todas juntas');
           markTab();
         });
       });
@@ -1422,10 +1416,9 @@
           view: view.innerHTML,
           home: homeState,
           rail: railList.innerHTML,
-          railScroll: viewMode === 'corpo' ? sistemaRailScroll : railList.scrollTop,
-          /* No K-ORPO a logo do topo é a do S.O.K: o que fica salvo é
-             sempre a logo do SISTEMA, do jeito que ele deixou */
-          header: viewMode === 'corpo' ? sistemaHeaderHTML : (logo ? logo.outerHTML : null)
+          railScroll: railList.scrollTop,
+          /* Na animação, o que fica salvo é a abertura: GENESIS no topo */
+          header: viewMode === 'anim' ? genesisHeaderHTML() : (logo ? logo.outerHTML : null)
         };
       }
       function restoreState(st){
@@ -1436,13 +1429,8 @@
         railList.innerHTML = st.rail;
         ensureBodyIcons();
         railList.scrollTop = st.railScroll || 0;
-        sistemaRailScroll = st.railScroll || 0;
         var logo = document.getElementById('headerLogo');
-        if(viewMode === 'corpo'){
-          /* restaurando por baixo do K-ORPO: a logo do S.O.K continua
-             no topo e a do SISTEMA fica guardada para a volta */
-          sistemaHeaderHTML = st.header;
-        } else if(st.header === null){
+        if(st.header === null){
           if(logo) logo.remove();
         } else if(logo){
           logo.outerHTML = st.header;
@@ -1482,7 +1470,7 @@
       undoBtn.addEventListener('click', function(){
         var before = undoStack.pop();
         if(!before){ showToast('Nada para desfazer ainda. O que você editar fica salvo aqui para desfazer.'); return; }
-        activeTab = 'sistema'; showSistema(); markTab();
+        activeTab = 'home'; showHome(); markTab();
         redoStack.push(captureState());
         restoreState(before);
         autosave();
@@ -1491,7 +1479,7 @@
       redoBtn.addEventListener('click', function(){
         var next = redoStack.pop();
         if(!next){ showToast('Nada para refazer ainda.'); return; }
-        activeTab = 'sistema'; showSistema(); markTab();
+        activeTab = 'home'; showHome(); markTab();
         undoStack.push(captureState());
         restoreState(next);
         autosave();
@@ -1513,11 +1501,10 @@
         if(!saved || !saved.state){ navigate('home'); return; }
         undoStack = saved.undo || [];
         redoStack = saved.redo || [];
-        /* Ao abrir, SISTEMA ativo mostrando a tela como estava */
-        document.getElementById('app').classList.remove('mode-corpo');
-        viewMode = 'sistema';
-        sistemaHeaderHTML = undefined;
-        activeTab = 'sistema';
+        /* Ao abrir, página inicial como estava salva */
+        document.getElementById('app').classList.remove('mode-corpo','mode-kara');
+        viewMode = 'home';
+        activeTab = 'home';
         restoreState(saved.state);
         markTab();
         autosave();
@@ -2187,7 +2174,7 @@
       });
       document.getElementById('edCancel').addEventListener('click', closeEditor);
       document.getElementById('resetBtn').addEventListener('click', function(){
-        activeTab = 'sistema'; showSistema(); markTab();
+        activeTab = 'home'; showHome(); markTab();
         var before = captureState();
         var moved = false;
         document.querySelectorAll('.block').forEach(function(el){
@@ -2264,8 +2251,10 @@
            que ele deixou — mesmo salvando a partir do K-ORPO. Depois de
            montar o código, a tela volta para onde estava. */
         var prevMode = viewMode, prevTab = activeTab;
-        showSistema();
-        activeTab = 'sistema'; markTab();
+        var prevSrc = document.getElementById('animImg').getAttribute('src');
+        var prevCap = document.getElementById('animCap').textContent;
+        showHome();
+        activeTab = 'home'; markTab();
         autosave();
         /* Tela do jeito que está + todos os passos de desfazer/refazer,
            embutidos no arquivo: abrir ele continua de onde parou.
@@ -2275,7 +2264,10 @@
         var html = '<!doctype html>\n' + document.documentElement.outerHTML;
         html = html.replace("\n      navigate('home');\n    </" + "script>",
                             "\n      " + restore + "\n    </" + "script>");
-        if(prevMode === 'corpo') enterCorpo();
+        if(prevMode === 'anim'){
+          if(prevTab === 'kara') showAnim(prevSrc, prevCap, 'korvil','KORVIL','Todas juntas');
+          else showAnim(prevSrc, prevCap, 'sok','S.O.K','Corpo completo');
+        }
         activeTab = prevTab; markTab();
         return Promise.resolve(html);
       }
