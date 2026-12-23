@@ -116,6 +116,13 @@
       body.torre-open #torreTabs{display:flex}
       #saveMenu #torreTabs button{flex:1;width:auto;text-align:center;padding:9px 6px;border:1px solid var(--line);font-size:.78rem;letter-spacing:.08em}
       #saveMenu #torreTabs button.active{background:rgba(0,229,255,.14);border-color:rgba(0,229,255,.55);color:#7fe7ff}
+      /* Painelzinho do elevador no lugar/direcao do DNA, do topo
+         KORVIL ate SISTEMA K embaixo; por enquanto numeros do
+         K-ALMA (4) ate SISTEMA K (1), clicaveis */
+      #elevadorPanel{position:absolute;left:var(--rail-w);width:var(--names-w);z-index:45;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 0;background:rgba(7,9,12,.88);border-right:1px solid rgba(0,229,255,.25)}
+      body.torre-open[data-torre-tab="interna"] #elevadorPanel{display:flex}
+      #elevadorPanel button{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(0,229,255,.35);color:#dff6ff;font-size:1rem;font-weight:800;box-shadow:0 0 10px rgba(0,229,255,.18)}
+      #elevadorPanel button.active{background:rgba(0,229,255,.2);border-color:#00e5ff;color:#fff;box-shadow:0 0 16px rgba(0,229,255,.65)}
       /* destaque circular da Central: 88x88, topo 4px, fundo circular em
          gradiente até o topo; borda azul só no arco inferior, encostando
          nas linhas azuis das laterais, sem subir pelas laterais */
@@ -712,6 +719,12 @@
 
     <aside class="rail" id="rail" aria-label="Serviços"></aside>
     <aside id="bodyNames" aria-label="Partes do corpo"><div id="bodyNamesList"></div></aside>
+    <nav id="elevadorPanel" aria-label="Elevador da Torre">
+      <button type="button" data-andar="alma" aria-label="Andar 4, K-ALMA">4</button>
+      <button type="button" data-andar="afort" aria-label="Andar 3, K-AFORTUNADO">3</button>
+      <button type="button" data-andar="ktp" aria-label="Andar 2, K-TP">2</button>
+      <button type="button" data-andar="sistema" aria-label="Andar 1, SISTEMA K">1</button>
+    </nav>
     <section id="torrePanel" aria-label="Torre K" aria-hidden="true">
       <button id="torreClose" type="button" aria-label="Fechar a Torre" title="Fechar a Torre">✕</button>
       <iframe id="torreFrame" title="Torre K" loading="lazy"></iframe>
@@ -1252,6 +1265,8 @@
           document.body.classList.remove('show-body');
           if(document.body.dataset.torreTab === 'externa' && window.__torreIaExterna){
             window.__torreIaExterna(badgeKey);
+          } else if(document.body.dataset.torreTab === 'interna' && window.__torreIaInterna){
+            window.__torreIaInterna(badgeKey);
           } else if(badgeKey === 'korvil' && window.__torreExterna) window.__torreExterna();
           return;
         }
@@ -2667,6 +2682,7 @@
       };
       function setTorreTab(tab, reload){
         document.body.dataset.torreTab = tab;
+        if(tab === 'interna') requestAnimationFrame(positionElevador);
         var url = TORRE_URL[tab];
         if(reload || torreFrame.getAttribute('src') !== url) torreFrame.setAttribute('src', url);
         document.getElementById('torreExtBtn').classList.toggle('active', tab === 'externa');
@@ -2686,6 +2702,42 @@
         var url = TORRE_EXTERNA_IA[badgeKey];
         if(url) torreFrame.setAttribute('src', url);
       };
+      /* Na aba interna: KORVIL entra animado na recepcao central
+         do terreo; K-ALMA mostra o ambiente dela (andar 4) */
+      var TORRE_INTERNA_IA = {
+        korvil:'https://korvil-app.github.io/alfa/mapa-k/torre-k/elevador/comum/andares/t-terreo-central/',
+        alma:TORRE_EXTERNA_IA.alma,
+        afort:TORRE_EXTERNA_IA.afort,
+        ktp:TORRE_EXTERNA_IA.ktp,
+        sistema:TORRE_EXTERNA_IA.sistema
+      };
+      function markElevador(badgeKey){
+        document.querySelectorAll('#elevadorPanel button').forEach(function(b){
+          b.classList.toggle('active', b.dataset.andar === badgeKey);
+        });
+      }
+      window.__torreIaInterna = function(badgeKey){
+        var url = TORRE_INTERNA_IA[badgeKey];
+        if(url){ torreFrame.setAttribute('src', url); markElevador(badgeKey); }
+      };
+      /* Clicar nos numeros do elevadorzinho vai para o andar */
+      document.querySelectorAll('#elevadorPanel button').forEach(function(b){
+        b.addEventListener('click', function(){ window.__torreIaInterna(b.dataset.andar); });
+      });
+      /* Painelzinho alinhado do topo KORVIL ate SISTEMA K embaixo */
+      function positionElevador(){
+        var panel = document.getElementById('elevadorPanel');
+        var app = document.getElementById('app');
+        var top = document.querySelector('.rail-item[data-badge="korvil"]');
+        var bottom = document.querySelector('.rail-item[data-badge="sistema"]');
+        if(!top || !bottom) return;
+        var appR = app.getBoundingClientRect();
+        var tR = top.getBoundingClientRect(), bR = bottom.getBoundingClientRect();
+        panel.style.top = (tR.top - appR.top) + 'px';
+        panel.style.height = (bR.bottom - tR.top) + 'px';
+        panel.style.paddingTop = ((bR.bottom - tR.top) / 5 + 6) + 'px';
+      }
+      window.addEventListener('resize', positionElevador);
       function setTorre(open){
         if(open) setTorreTab('externa', true);
         torrePanel.classList.toggle('open', open);
