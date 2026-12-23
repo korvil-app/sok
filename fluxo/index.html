@@ -1250,7 +1250,9 @@
            KORVIL volta para a animacao inicial da torre externa */
         if(document.body.classList.contains('torre-open')){
           document.body.classList.remove('show-body');
-          if(badgeKey === 'korvil' && window.__torreExterna) window.__torreExterna();
+          if(document.body.dataset.torreTab === 'externa' && window.__torreIaExterna){
+            window.__torreIaExterna(badgeKey);
+          } else if(badgeKey === 'korvil' && window.__torreExterna) window.__torreExterna();
           return;
         }
         document.body.classList.toggle('show-body', badgeKey === 'sok');
@@ -2660,16 +2662,30 @@
       /* EXTERNA primeiro: fora da torre, mapa do terreno, garagens.
          INTERNA depois: dentro da Torre K. Sempre abre na externa. */
       var TORRE_URL = {
-        externa:'https://korvil-app.github.io/alfa/mapa-k/',
+        externa:'https://korvil-app.github.io/alfa/mapa-k/?mapa=1',
         interna:'https://korvil-app.github.io/alfa/mapa-k/torre-k/'
       };
       function setTorreTab(tab, reload){
+        document.body.dataset.torreTab = tab;
         var url = TORRE_URL[tab];
         if(reload || torreFrame.getAttribute('src') !== url) torreFrame.setAttribute('src', url);
         document.getElementById('torreExtBtn').classList.toggle('active', tab === 'externa');
         document.getElementById('torreIntBtn').classList.toggle('active', tab === 'interna');
       }
       window.__torreExterna = function(){ setTorreTab('externa', true); };
+      /* Na aba externa, clicar numa IA mostra so a parte mais
+         externa dela, por enquanto dos 4 setores e do KORVIL */
+      var TORRE_EXTERNA_IA = {
+        korvil:'https://korvil-app.github.io/alfa/mapa-k/torre-k/',
+        alma:'https://korvil-app.github.io/alfa/mapa-k/torre-k/elevador/comum/andares/4-k-alma/',
+        afort:'https://korvil-app.github.io/alfa/mapa-k/torre-k/elevador/comum/andares/3-k-afortunado/',
+        ktp:'https://korvil-app.github.io/alfa/mapa-k/torre-k/elevador/comum/andares/2-k-tp/',
+        sistema:'https://korvil-app.github.io/alfa/mapa-k/torre-k/elevador/comum/andares/1-sistema-k/'
+      };
+      window.__torreIaExterna = function(badgeKey){
+        var url = TORRE_EXTERNA_IA[badgeKey];
+        if(url) torreFrame.setAttribute('src', url);
+      };
       function setTorre(open){
         if(open) setTorreTab('externa', true);
         torrePanel.classList.toggle('open', open);
