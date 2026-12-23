@@ -302,6 +302,7 @@
       function kaiRefresh(){
         var on = !!(kaiCfg.active && kaiCfg.key);
         document.getElementById('kaiApiBar').classList.toggle('on', on);
+        document.getElementById('kaiMini').classList.toggle('on', on);
         document.getElementById('kaiApiSwitch').setAttribute('aria-checked', kaiCfg.active ? 'true' : 'false');
         document.getElementById('kaiApiState').textContent = on ? 'ativadas' : (kaiCfg.active ? 'falta a chave' : 'desativadas');
         document.getElementById('kaiStatus').textContent = on ? 'IA geral do KORVIL · API ligada' : 'IA geral do KORVIL';
@@ -322,6 +323,7 @@
         if(open) document.getElementById('kaiInput').focus();
       }
       document.getElementById('kaiClose').addEventListener('click', function(){ toggleKaiPanel(false); });
+      document.getElementById('kaiMini').addEventListener('click', function(){ toggleKaiPanel(true); });
       document.getElementById('kaiCfgBtn').addEventListener('click', function(){
         document.getElementById('kaiCfg').classList.toggle('open');
       });
@@ -337,7 +339,7 @@
         kaiCfg.model = document.getElementById('kaiModel').value.trim();
         kaiCfg.key = document.getElementById('kaiKey').value.trim();
         kaiSave(); kaiRefresh();
-        showToast(kaiCfg.key ? 'API salva neste aparelho.' : 'Salvo. Falta colar a chave.');
+        document.getElementById('kaiCfg').classList.remove('open'); showToast(kaiCfg.key ? 'API salva neste aparelho.' : 'Salvo. Falta colar a chave.');
       });
       document.getElementById('kaiClearCfg').addEventListener('click', function(){
         kaiCfg.key = ''; kaiCfg.active = false; kaiSave(); kaiRefresh();
@@ -352,6 +354,7 @@
           document.getElementById('kaiCfg').classList.add('open');
           showToast('Cola tua chave e salva pra ativar.');
         }
+        if(kaiCfg.active && kaiCfg.key) document.getElementById('kaiCfg').classList.remove('open');
         kaiSave(); kaiRefresh();
       });
       document.getElementById('kaiMic').addEventListener('click', function(){
@@ -593,23 +596,30 @@
       .tab-spacer{flex:1}
       .tab-spacer.left{flex:none;width:var(--rail-w)}
       .tab-btn[data-tab="korpo"]{flex:none;width:var(--names-w)}
-      .tab-btn[data-tab="kai"]{flex:none;width:33%}
+      .tab-btn[data-tab="kai"]{flex:none;width:62px}
+      /* caixinha de chat do Kai, à esquerda do ícone, na mesma barra de baixo */
+      #kaiMini{flex:1;min-width:0;margin:10px 4px 10px 10px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:999px;background:#07090c;border:1px solid rgba(0,229,255,.28);color:var(--muted-2);font-size:.78rem;text-align:left;cursor:pointer}
+      #kaiMini:hover{border-color:rgba(0,229,255,.55);color:#dfe6ea}
+      #kaiMini .dot{width:7px;height:7px;border-radius:50%;background:#5b6670;flex:none}
+      #kaiMini.on .dot{background:#10c98d;box-shadow:0 0 8px #10c98d}
       /* K-ARA pequeno no lugar do perfil, canto superior direito */
       #karaTop{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#050505;border:1.5px solid rgba(0,229,255,.65);box-shadow:0 0 12px rgba(0,229,255,.4);cursor:pointer;padding:0;flex:none}
       #karaTop .badge-svg,#karaTop .logo-wrap{width:34px;height:34px}
-      /* Kai na barra de baixo, onde ficava o botão do K-ARA */
+      /* Kai no cantinho inferior direito, bem no finalzinho */
       #kaiTab .badge-svg,#kaiTab .logo-wrap{width:32px;height:32px}
       /* Painel vertical do Kai: sobe da barra de baixo, limpo, dark neon */
-      #kaiPanel{position:absolute;right:12px;bottom:calc(var(--tabbar-h) + 10px);z-index:46;width:min(340px,calc(100% - 24px));height:min(540px,calc(100% - var(--header-h) - var(--tabbar-h) - 22px));display:flex;flex-direction:column;background:rgba(8,10,14,.97);border:1px solid rgba(0,229,255,.35);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 24px rgba(0,229,255,.15);overflow:hidden;transform:translateY(calc(100% + 16px));opacity:0;pointer-events:none;transition:transform .32s ease,opacity .32s ease}
+      #kaiPanel{position:absolute;left:max(calc(var(--rail-w) + var(--names-w) + 10px),52%);right:70px;bottom:calc(var(--tabbar-h) + 8px);z-index:46;height:min(540px,calc(100% - var(--header-h) - var(--tabbar-h) - 18px));display:flex;flex-direction:column;background:rgba(8,10,14,.97);border:1px solid rgba(0,229,255,.35);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 24px rgba(0,229,255,.15);overflow:hidden;transform:translateY(calc(100% + 16px));opacity:0;pointer-events:none;transition:transform .32s ease,opacity .32s ease}
       #kaiPanel.open{transform:none;opacity:1;pointer-events:auto}
-      .kai-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(0,229,255,.16)}
+      /* bordinha/traço de cima: painelzinho de trabalho */
+      #kaiPanel::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#00e5ff,#7c3aed,transparent);box-shadow:0 0 12px rgba(0,229,255,.7);z-index:2}
+      .kai-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(0,229,255,.16)}
       .kai-head .badge-svg,.kai-head .logo-wrap{width:36px;height:36px;flex:none}
       .kai-head b{display:block;font-size:.86rem;letter-spacing:.06em}
       .kai-head small{display:block;font-size:.68rem;color:var(--muted);margin-top:1px}
       .kai-head .sp{flex:1}
       .kai-ico{width:34px;height:34px;min-height:34px;border-radius:50%;display:grid;place-items:center;color:#9adcf2;background:rgba(34,200,242,.08)}
       .kai-ico svg{width:17px;height:17px}
-      .kai-api{display:flex;align-items:center;gap:9px;padding:10px 14px;border-bottom:1px solid rgba(0,229,255,.12);font-size:.76rem;font-weight:700}
+      .kai-api{display:flex;align-items:center;gap:7px;padding:6px 12px;border-bottom:1px solid rgba(0,229,255,.12);font-size:.76rem;font-weight:700}
       .kai-api .dot{width:8px;height:8px;border-radius:50%;background:#5b6670;flex:none}
       .kai-api.on .dot{background:#10c98d;box-shadow:0 0 8px #10c98d}
       .kai-api small{color:var(--muted);font-weight:600}
@@ -617,7 +627,7 @@
       .kai-switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#8b97a1;transition:.2s}
       .kai-switch[aria-checked="true"]{background:rgba(16,201,141,.35)}
       .kai-switch[aria-checked="true"]::after{left:21px;background:#10c98d;box-shadow:0 0 8px rgba(16,201,141,.8)}
-      #kaiCfg{display:none;padding:12px 14px;border-bottom:1px solid rgba(0,229,255,.12);background:rgba(34,200,242,.04)}
+      #kaiCfg{display:none;padding:9px 12px;max-height:46%;overflow-y:auto;border-bottom:1px solid rgba(0,229,255,.12);background:rgba(34,200,242,.04)}
       #kaiCfg.open{display:block}
       #kaiCfg label{display:block;font-size:.66rem;font-weight:800;letter-spacing:.08em;color:var(--muted);margin:8px 0 4px}
       #kaiCfg label:first-child{margin-top:0}
@@ -908,7 +918,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.4" r="2.4"/><path d="M12 8v5.2M6.8 10.2 12 8.8l5.2 1.4M9.2 21l2.8-7.8L14.8 21"/></svg>
         <span>K-ORPO</span>
       </button>
-      <span class="tab-spacer" aria-hidden="true"></span>
+      <button id="kaiMini" type="button" aria-label="Abrir chat do K-A.I"><span class="dot"></span><span>Fala comigo…</span></button>
       <button class="tab-btn" id="kaiTab" type="button" data-tab="kai" aria-pressed="false" aria-label="K-A.I">
         <span id="kaiTabIco"></span>
         <span>K-A.I</span>
