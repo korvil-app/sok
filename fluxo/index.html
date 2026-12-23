@@ -151,7 +151,7 @@
       .rail-sec:first-child{margin-top:0}
       .rail-div{width:70%;height:1px;flex:none;margin:7px 0 3px;background:linear-gradient(90deg,transparent,rgba(0,229,255,.55),transparent)}
       .rail-item{
-        width:100%;flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;
+        position:relative;width:100%;flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;
         padding:7px 2px;border-radius:14px;color:var(--muted);touch-action:none;
       }
       .rail-item:hover{background:#101214}
@@ -177,7 +177,7 @@
       .body-ico.dna-sigla{width:20px;height:20px;font-size:.62rem;font-weight:800;line-height:1}
       /* Corpo/partes só aparecem ao clicar no ícone do S.O.K.;
          nome DNA, siglas e hélice girando ficam sempre */
-      body:not(.show-body) .body-ico:not(.dna-name):not(.dna-sigla){display:none}
+      /* iconezinhos ao lado de cada logo, sempre, nas mesmas direcoes */
       body:not(.show-body) .body-name{visibility:hidden}
       .body-ico.genesis{
         background:rgba(255,217,112,.13);border-color:rgba(255,217,112,.45);
@@ -540,6 +540,16 @@
       #kaiCfg .row button{flex:1;padding:9px;border-radius:10px;font-size:.76rem;font-weight:800;background:linear-gradient(135deg,#19b8e6,#0e7fd6);color:#fff}
       #kaiCfg .row button.ghost{background:#151a1f;color:#c7d2da}
       #kaiCfg p{margin:9px 0 0;font-size:.66rem;line-height:1.45;color:var(--muted-2)}
+      .kai-api-card{border:1px solid rgba(0,229,255,.18);border-radius:14px;padding:9px 10px;margin:0 0 8px;background:rgba(255,255,255,.02)}
+      .kai-api-card.on{border-color:rgba(16,201,141,.55);box-shadow:0 0 12px rgba(16,201,141,.15)}
+      .kai-api-top{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:800}
+      .kai-api-top .dot{width:8px;height:8px;border-radius:50%;background:#5b6670;flex:none}
+      .kai-api-card.on .dot{background:#10c98d;box-shadow:0 0 8px #10c98d}
+      .kai-api-top small{color:var(--muted);font-weight:600}
+      .kai-api-card input{margin-top:7px}
+      .kai-api-card .kai-switch{width:38px;height:22px;min-height:22px}
+      .kai-api-card .kai-switch::after{width:16px;height:16px}
+      .kai-api-card .kai-switch[aria-checked="true"]::after{left:19px}
       #kaiMsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none}
       #kaiMsgs::-webkit-scrollbar{display:none}
       .kai-msg{max-width:86%;padding:9px 12px;border-radius:16px;font-size:.82rem;line-height:1.5;white-space:pre-wrap;word-break:break-word}
@@ -799,16 +809,9 @@
         <button class="kai-switch" id="kaiApiSwitch" type="button" role="switch" aria-checked="false" aria-label="Ativar APIs"></button>
       </div>
       <div id="kaiCfg">
-        <label for="kaiProvider">PROVEDOR</label>
-        <select id="kaiProvider"><option value="groq">Groq</option><option value="openai">OpenAI</option><option value="custom">Personalizado</option></select>
-        <label for="kaiEndpoint">ENDEREÇO DA API</label>
-        <input id="kaiEndpoint" type="url" autocomplete="off" spellcheck="false" />
-        <label for="kaiModel">MODELO</label>
-        <input id="kaiModel" type="text" autocomplete="off" spellcheck="false" />
-        <label for="kaiKey">SUA CHAVE</label>
-        <input id="kaiKey" type="password" autocomplete="off" placeholder="Cole sua chave aqui" />
-        <div class="row"><button id="kaiSaveCfg" type="button">Salvar no aparelho</button><button id="kaiClearCfg" class="ghost" type="button">Apagar</button></div>
-        <p>A chave fica guardada só neste aparelho, nunca no código da página.</p>
+        <div id="kaiApiList"></div>
+        <div class="row"><button id="kaiAllOn" type="button">Ativar todas</button><button id="kaiClearCfg" class="ghost" type="button">Apagar chaves</button></div>
+        <p>Cola a chave de cada API e liga. O Kai usa todas juntas: se uma falhar ou bater o limite, ele chama a próxima sozinho. As chaves ficam só neste aparelho, nunca no código da página.</p>
       </div>
       <div id="kaiMsgs"></div>
       <form class="kai-form" id="kaiForm">
@@ -1442,6 +1445,7 @@
          porque os outros trechos ainda a chamam. */
       var railList = document.getElementById('railList');
       function syncRailBar(){}
+      ensureBodyIcons();
       syncBodyNames();
       railList.addEventListener('scroll', function(){
         var box = document.getElementById('bodyNamesList');
@@ -1549,16 +1553,31 @@
         });
       });
 
-      /* ---------- Kai: painel vertical + APIs (chave só no aparelho) ---------- */
-      var KAI_PRESETS = {
-        groq:{endpoint:'https://api.groq.com/openai/v1/chat/completions', model:'llama-3.3-70b-versatile'},
-        openai:{endpoint:'https://api.openai.com/v1/chat/completions', model:'gpt-4o-mini'},
-        custom:{endpoint:'', model:''}
-      };
-      var kaiCfg = {provider:'groq', endpoint:KAI_PRESETS.groq.endpoint, model:KAI_PRESETS.groq.model, key:'', active:false};
-      try{ var savedKai = JSON.parse(localStorage.getItem('korvil-kai-api') || 'null'); if(savedKai) kaiCfg = Object.assign(kaiCfg, savedKai); }catch(e){}
+      /* ---------- Kai: painel vertical + todas as APIs juntas
+         (chaves só no aparelho, nenhuma no código) ---------- */
+      var KAI_APIS = [
+        {id:'groq',   name:'Groq',   endpoint:'https://api.groq.com/openai/v1/chat/completions', model:'llama-3.3-70b-versatile'},
+        {id:'openai', name:'OpenAI', endpoint:'https://api.openai.com/v1/chat/completions', model:'gpt-4o-mini'},
+        {id:'gemini', name:'Gemini', endpoint:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model:'gemini-2.0-flash'},
+        {id:'custom', name:'Cloudflare / Personalizada', endpoint:'', model:''}
+      ];
+      var kaiCfg = {active:false, apis:{}};
+      KAI_APIS.forEach(function(a){ kaiCfg.apis[a.id] = {on:false, key:'', endpoint:a.endpoint, model:a.model}; });
+      try{
+        var savedKai = JSON.parse(localStorage.getItem('korvil-kai-api') || 'null');
+        if(savedKai){
+          if(savedKai.apis){ kaiCfg.active = !!savedKai.active;
+            KAI_APIS.forEach(function(a){ if(savedKai.apis[a.id]) Object.assign(kaiCfg.apis[a.id], savedKai.apis[a.id]); });
+          } else if(savedKai.provider && kaiCfg.apis[savedKai.provider]){
+            /* formato antigo de uma API só: nada se perde */
+            kaiCfg.active = !!savedKai.active;
+            Object.assign(kaiCfg.apis[savedKai.provider], {on:!!savedKai.active, key:savedKai.key||'', endpoint:savedKai.endpoint||kaiCfg.apis[savedKai.provider].endpoint, model:savedKai.model||kaiCfg.apis[savedKai.provider].model});
+          }
+        }
+      }catch(e){}
       var kaiHistory = [];
       function kaiSave(){ try{ localStorage.setItem('korvil-kai-api', JSON.stringify(kaiCfg)); }catch(e){} }
+      function kaiReady(){ return KAI_APIS.filter(function(a){ var c=kaiCfg.apis[a.id]; return kaiCfg.active && c.on && c.key && c.endpoint && c.model; }); }
       function kaiMsg(text, who){
         var box = document.getElementById('kaiMsgs');
         var d = document.createElement('div');
@@ -1566,17 +1585,43 @@
         box.appendChild(d); box.scrollTop = box.scrollHeight;
         return d;
       }
-      function kaiRefresh(){
-        var on = !!(kaiCfg.active && kaiCfg.key);
+      function kaiRenderApis(){
+        var list = document.getElementById('kaiApiList'); list.innerHTML = '';
+        KAI_APIS.forEach(function(a){
+          var c = kaiCfg.apis[a.id];
+          var card = document.createElement('div');
+          card.className = 'kai-api-card' + (kaiCfg.active && c.on && c.key ? ' on' : '');
+          card.innerHTML = '<div class="kai-api-top"><span class="dot"></span><span>' + a.name + '</span>'
+            + '<small>' + (c.key ? (c.on ? 'ligada' : 'desligada') : 'sem chave') + '</small>'
+            + '<button class="kai-switch" type="button" role="switch" aria-checked="' + (c.on ? 'true' : 'false') + '" aria-label="Ligar ' + a.name + '"></button></div>'
+            + (a.id === 'custom' ? '<input type="url" data-f="endpoint" placeholder="Endereço da API (Worker etc.)" autocomplete="off" spellcheck="false" />'
+                                 + '<input type="text" data-f="model" placeholder="Modelo" autocomplete="off" spellcheck="false" />' : '')
+            + '<input type="password" data-f="key" placeholder="Cole a chave do ' + a.name + '" autocomplete="off" />';
+          card.querySelectorAll('input').forEach(function(inp){
+            inp.value = c[inp.dataset.f] || '';
+            inp.addEventListener('input', function(){
+              c[inp.dataset.f] = inp.value.trim();
+              if(inp.dataset.f === 'key' && c.key){ c.on = true; kaiCfg.active = true; }
+              kaiSave(); kaiRefresh(false);
+            });
+          });
+          card.querySelector('.kai-switch').addEventListener('click', function(){
+            c.on = !c.on; if(c.on) kaiCfg.active = true;
+            if(c.on && !c.key) showToast('Cola a chave do ' + a.name + ' pra ligar.');
+            kaiSave(); kaiRefresh(true);
+          });
+          list.appendChild(card);
+        });
+      }
+      function kaiRefresh(render){
+        var ready = kaiReady();
+        var on = ready.length > 0;
         document.getElementById('kaiApiBar').classList.toggle('on', on);
         document.getElementById('kaiMini').classList.toggle('on', on);
         document.getElementById('kaiApiSwitch').setAttribute('aria-checked', kaiCfg.active ? 'true' : 'false');
-        document.getElementById('kaiApiState').textContent = on ? 'ativadas' : (kaiCfg.active ? 'falta a chave' : 'desativadas');
-        document.getElementById('kaiStatus').textContent = on ? 'IA geral do KORVIL · API ligada' : 'IA geral do KORVIL';
-        document.getElementById('kaiProvider').value = kaiCfg.provider;
-        document.getElementById('kaiEndpoint').value = kaiCfg.endpoint;
-        document.getElementById('kaiModel').value = kaiCfg.model;
-        document.getElementById('kaiKey').value = kaiCfg.key;
+        document.getElementById('kaiApiState').textContent = on ? ready.length + (ready.length === 1 ? ' API ligada' : ' APIs ligadas') : (kaiCfg.active ? 'falta chave' : 'desativadas');
+        document.getElementById('kaiStatus').textContent = on ? 'IA geral do KORVIL · ' + ready.map(function(a){return a.name;}).join(' + ') : 'IA geral do KORVIL';
+        if(render !== false) kaiRenderApis();
       }
       function toggleKaiPanel(force){
         var panel = document.getElementById('kaiPanel');
@@ -1585,7 +1630,7 @@
         panel.setAttribute('aria-hidden', open ? 'false' : 'true');
         document.getElementById('kaiTab').setAttribute('aria-pressed', open ? 'true' : 'false');
         if(open && !document.getElementById('kaiMsgs').children.length){
-          kaiMsg('Fala, Sistema. Sou o Kai, tua IA geral. Ativa as APIs ali em cima e cola tua chave na engrenagem pra eu responder de verdade.', 'kai');
+          kaiMsg('Fala, Sistema. Sou o Kai, tua IA geral. Liga as APIs ali em cima e cola as chaves na engrenagem pra eu responder de verdade, usando todas juntas.', 'kai');
         }
         if(open) document.getElementById('kaiInput').focus();
       }
@@ -1594,35 +1639,25 @@
       document.getElementById('kaiCfgBtn').addEventListener('click', function(){
         document.getElementById('kaiCfg').classList.toggle('open');
       });
-      document.getElementById('kaiProvider').addEventListener('change', function(){
-        kaiCfg.provider = this.value;
-        var pre = KAI_PRESETS[this.value];
-        if(pre && pre.endpoint){ kaiCfg.endpoint = pre.endpoint; kaiCfg.model = pre.model; }
-        kaiRefresh();
-      });
-      document.getElementById('kaiSaveCfg').addEventListener('click', function(){
-        kaiCfg.provider = document.getElementById('kaiProvider').value;
-        kaiCfg.endpoint = document.getElementById('kaiEndpoint').value.trim();
-        kaiCfg.model = document.getElementById('kaiModel').value.trim();
-        kaiCfg.key = document.getElementById('kaiKey').value.trim();
-        kaiSave(); kaiRefresh();
-        document.getElementById('kaiCfg').classList.remove('open'); showToast(kaiCfg.key ? 'API salva neste aparelho.' : 'Salvo. Falta colar a chave.');
+      document.getElementById('kaiAllOn').addEventListener('click', function(){
+        kaiCfg.active = true;
+        KAI_APIS.forEach(function(a){ if(kaiCfg.apis[a.id].key) kaiCfg.apis[a.id].on = true; });
+        kaiSave(); kaiRefresh(true);
+        showToast(kaiReady().length ? 'Todas as APIs com chave ligadas.' : 'Cola pelo menos uma chave.');
       });
       document.getElementById('kaiClearCfg').addEventListener('click', function(){
-        kaiCfg.key = ''; kaiCfg.active = false; kaiSave(); kaiRefresh();
-        showToast('Chave apagada deste aparelho.');
+        KAI_APIS.forEach(function(a){ kaiCfg.apis[a.id].key = ''; kaiCfg.apis[a.id].on = false; });
+        kaiCfg.active = false; kaiSave(); kaiRefresh(true);
+        showToast('Chaves apagadas deste aparelho.');
       });
       document.getElementById('kaiApiSwitch').addEventListener('click', function(){
-        kaiCfg.key = document.getElementById('kaiKey').value.trim() || kaiCfg.key;
-        kaiCfg.endpoint = document.getElementById('kaiEndpoint').value.trim() || kaiCfg.endpoint;
-        kaiCfg.model = document.getElementById('kaiModel').value.trim() || kaiCfg.model;
         kaiCfg.active = !kaiCfg.active;
-        if(kaiCfg.active && !kaiCfg.key){
-          document.getElementById('kaiCfg').classList.add('open');
-          showToast('Cola tua chave e salva pra ativar.');
+        if(kaiCfg.active){
+          KAI_APIS.forEach(function(a){ if(kaiCfg.apis[a.id].key) kaiCfg.apis[a.id].on = true; });
+          if(!kaiReady().length){ document.getElementById('kaiCfg').classList.add('open'); showToast('Cola uma chave pra ativar.'); }
+          else document.getElementById('kaiCfg').classList.remove('open');
         }
-        if(kaiCfg.active && kaiCfg.key) document.getElementById('kaiCfg').classList.remove('open');
-        kaiSave(); kaiRefresh();
+        kaiSave(); kaiRefresh(true);
       });
       document.getElementById('kaiMic').addEventListener('click', function(){
         var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1632,6 +1667,19 @@
         rec.onerror = function(){ showToast('Não consegui ouvir. Tenta de novo.'); };
         rec.start(); showToast('Ouvindo…');
       });
+      function kaiAsk(api, msgs){
+        var c = kaiCfg.apis[api.id];
+        return fetch(c.endpoint, {
+          method:'POST',
+          headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + c.key},
+          body:JSON.stringify({model:c.model, messages:msgs})
+        }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+        .then(function(res){
+          var reply = res.j && res.j.choices && res.j.choices[0] && res.j.choices[0].message && res.j.choices[0].message.content;
+          if(!res.ok || !reply) throw new Error((res.j && res.j.error && res.j.error.message) || 'sem resposta');
+          return {api:api, reply:reply};
+        });
+      }
       document.getElementById('kaiForm').addEventListener('submit', function(e){
         e.preventDefault();
         var input = document.getElementById('kaiInput');
@@ -1639,27 +1687,25 @@
         input.value = '';
         kaiMsg(text, 'me');
         kaiHistory.push({role:'user', content:text});
-        if(!(kaiCfg.active && kaiCfg.key && kaiCfg.endpoint && kaiCfg.model)){
-          kaiMsg('Tô aqui, Sistema. Pra eu responder de verdade, ativa as APIs ali em cima e cola tua chave na engrenagem. A chave fica só no teu aparelho.', 'kai');
+        var ready = kaiReady();
+        if(!ready.length){
+          kaiMsg('Tô aqui, Sistema. Pra eu responder de verdade, liga as APIs ali em cima e cola as chaves na engrenagem. Ficam só no teu aparelho.', 'kai');
           return;
         }
         var wait = kaiMsg('…', 'kai');
-        fetch(kaiCfg.endpoint, {
-          method:'POST',
-          headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + kaiCfg.key},
-          body:JSON.stringify({model:kaiCfg.model, messages:[{role:'system', content:'Você é o Kai, K-A.I, IA geral do KORVIL. Responda em português brasileiro, direto e curto.'}].concat(kaiHistory.slice(-12))})
-        }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-        .then(function(res){
-          var reply = res.j && res.j.choices && res.j.choices[0] && res.j.choices[0].message && res.j.choices[0].message.content;
-          if(!res.ok || !reply) throw new Error((res.j && res.j.error && res.j.error.message) || 'sem resposta');
-          wait.textContent = reply;
-          kaiHistory.push({role:'assistant', content:reply});
+        var msgs = [{role:'system', content:'Você é o Kai, K-A.I, IA geral do KORVIL. Responda em português brasileiro, direto e curto.'}].concat(kaiHistory.slice(-12));
+        var chain = Promise.reject(new Error(''));
+        ready.forEach(function(api){ chain = chain.catch(function(){ return kaiAsk(api, msgs); }); });
+        chain.then(function(res){
+          wait.textContent = res.reply;
+          kaiHistory.push({role:'assistant', content:res.reply});
+          document.getElementById('kaiStatus').textContent = 'IA geral do KORVIL · respondeu: ' + res.api.name;
           document.getElementById('kaiMsgs').scrollTop = 1e9;
         }).catch(function(err){
-          wait.textContent = 'Não consegui falar com a API: ' + err.message + '. Confere a chave, o modelo e o endereço na engrenagem.';
+          wait.textContent = 'Não consegui falar com nenhuma API ligada: ' + err.message + '. Confere as chaves na engrenagem.';
         });
       });
-      kaiRefresh();
+      kaiRefresh(true);
 
       if(!document.getElementById('kaiTabIco').innerHTML) document.getElementById('kaiTabIco').innerHTML = KAI_AVATAR;
       if(!document.getElementById('kaiHeadIco').innerHTML) document.getElementById('kaiHeadIco').innerHTML = BADGES.kai(36);
