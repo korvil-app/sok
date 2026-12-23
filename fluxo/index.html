@@ -128,7 +128,11 @@
       #raPanel{position:absolute;inset:0;display:none;overflow:hidden;background:#000}
       body.torre-open[data-torre-tab="ra"] #raPanel{display:block}
       body.torre-open[data-torre-tab="ra"] #torreFrame{visibility:hidden}
-      #raVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+      #raVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+      /* Porta A, primeira entrada da torre: bonequinho comeca na
+         direcao dela, sempre em primeira pessoa */
+      #raPortaA{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:min(46%,320px);height:78%;border:3px solid rgba(0,229,255,.75);border-bottom:none;border-radius:160px 160px 0 0;box-shadow:0 0 24px rgba(0,229,255,.45),inset 0 0 34px rgba(0,229,255,.18);display:grid;justify-items:center;align-content:start;padding-top:12px;pointer-events:none}
+      #raPortaA b{background:rgba(8,10,14,.85);border:1px solid rgba(0,229,255,.55);color:#dff6ff;border-radius:999px;padding:5px 14px;font-size:.78rem;letter-spacing:.14em}
       #raBonequinho{position:absolute;left:50%;bottom:4%;height:72%;transform:translateX(-50%);cursor:grab;touch-action:none;filter:drop-shadow(0 10px 24px rgba(0,0,0,.7))}
       /* destaque circular da Central: 88x88, topo 4px, fundo circular em
          gradiente até o topo; borda azul só no arco inferior, encostando
@@ -738,6 +742,7 @@
       <iframe id="torreFrame" title="Torre K" loading="lazy"></iframe>
       <div id="raPanel" aria-label="Realidade aumentada">
         <video id="raVideo" autoplay playsinline muted></video>
+        <div id="raPortaA" aria-hidden="true"><b>PORTA A</b></div>
         <img id="raBonequinho" src="animacoes/corpo-com-armadura.gif" alt="Bonequinho KORVIL" draggable="false">
       </div>
     </section>
@@ -2710,6 +2715,9 @@
       var raStream = null;
       function startRa(){
         var video = document.getElementById('raVideo');
+        var boneco = document.getElementById('raBonequinho');
+        boneco.style.left = '50%'; boneco.style.top = 'auto';
+        boneco.style.bottom = '4%'; boneco.style.transform = 'translateX(-50%)';
         if(raStream || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
         navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})
           .then(function(stream){ raStream = stream; video.srcObject = stream; })
