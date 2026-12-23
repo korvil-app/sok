@@ -297,118 +297,6 @@
 
       /* ---------- WhatsApp button ---------- */
 
-      /* ---------- Kai: painel vertical + APIs (chave só no aparelho) ---------- */
-      var KAI_PRESETS = {
-        groq:{endpoint:'https://api.groq.com/openai/v1/chat/completions', model:'llama-3.3-70b-versatile'},
-        openai:{endpoint:'https://api.openai.com/v1/chat/completions', model:'gpt-4o-mini'},
-        custom:{endpoint:'', model:''}
-      };
-      var kaiCfg = {provider:'groq', endpoint:KAI_PRESETS.groq.endpoint, model:KAI_PRESETS.groq.model, key:'', active:false};
-      try{ var savedKai = JSON.parse(localStorage.getItem('korvil-kai-api') || 'null'); if(savedKai) kaiCfg = Object.assign(kaiCfg, savedKai); }catch(e){}
-      var kaiHistory = [];
-      function kaiSave(){ try{ localStorage.setItem('korvil-kai-api', JSON.stringify(kaiCfg)); }catch(e){} }
-      function kaiMsg(text, who){
-        var box = document.getElementById('kaiMsgs');
-        var d = document.createElement('div');
-        d.className = 'kai-msg ' + who; d.textContent = text;
-        box.appendChild(d); box.scrollTop = box.scrollHeight;
-        return d;
-      }
-      function kaiRefresh(){
-        var on = !!(kaiCfg.active && kaiCfg.key);
-        document.getElementById('kaiApiBar').classList.toggle('on', on);
-        document.getElementById('kaiMini').classList.toggle('on', on);
-        document.getElementById('kaiApiSwitch').setAttribute('aria-checked', kaiCfg.active ? 'true' : 'false');
-        document.getElementById('kaiApiState').textContent = on ? 'ativadas' : (kaiCfg.active ? 'falta a chave' : 'desativadas');
-        document.getElementById('kaiStatus').textContent = on ? 'IA geral do KORVIL · API ligada' : 'IA geral do KORVIL';
-        document.getElementById('kaiProvider').value = kaiCfg.provider;
-        document.getElementById('kaiEndpoint').value = kaiCfg.endpoint;
-        document.getElementById('kaiModel').value = kaiCfg.model;
-        document.getElementById('kaiKey').value = kaiCfg.key;
-      }
-      function toggleKaiPanel(force){
-        var panel = document.getElementById('kaiPanel');
-        var open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
-        panel.classList.toggle('open', open);
-        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
-        document.getElementById('kaiTab').setAttribute('aria-pressed', open ? 'true' : 'false');
-        if(open && !document.getElementById('kaiMsgs').children.length){
-          kaiMsg('Fala, Sistema. Sou o Kai, tua IA geral. Ativa as APIs ali em cima e cola tua chave na engrenagem pra eu responder de verdade.', 'kai');
-        }
-        if(open) document.getElementById('kaiInput').focus();
-      }
-      document.getElementById('kaiClose').addEventListener('click', function(){ toggleKaiPanel(false); });
-      document.getElementById('kaiMini').addEventListener('click', function(){ toggleKaiPanel(true); });
-      document.getElementById('kaiCfgBtn').addEventListener('click', function(){
-        document.getElementById('kaiCfg').classList.toggle('open');
-      });
-      document.getElementById('kaiProvider').addEventListener('change', function(){
-        kaiCfg.provider = this.value;
-        var pre = KAI_PRESETS[this.value];
-        if(pre && pre.endpoint){ kaiCfg.endpoint = pre.endpoint; kaiCfg.model = pre.model; }
-        kaiRefresh();
-      });
-      document.getElementById('kaiSaveCfg').addEventListener('click', function(){
-        kaiCfg.provider = document.getElementById('kaiProvider').value;
-        kaiCfg.endpoint = document.getElementById('kaiEndpoint').value.trim();
-        kaiCfg.model = document.getElementById('kaiModel').value.trim();
-        kaiCfg.key = document.getElementById('kaiKey').value.trim();
-        kaiSave(); kaiRefresh();
-        document.getElementById('kaiCfg').classList.remove('open'); showToast(kaiCfg.key ? 'API salva neste aparelho.' : 'Salvo. Falta colar a chave.');
-      });
-      document.getElementById('kaiClearCfg').addEventListener('click', function(){
-        kaiCfg.key = ''; kaiCfg.active = false; kaiSave(); kaiRefresh();
-        showToast('Chave apagada deste aparelho.');
-      });
-      document.getElementById('kaiApiSwitch').addEventListener('click', function(){
-        kaiCfg.key = document.getElementById('kaiKey').value.trim() || kaiCfg.key;
-        kaiCfg.endpoint = document.getElementById('kaiEndpoint').value.trim() || kaiCfg.endpoint;
-        kaiCfg.model = document.getElementById('kaiModel').value.trim() || kaiCfg.model;
-        kaiCfg.active = !kaiCfg.active;
-        if(kaiCfg.active && !kaiCfg.key){
-          document.getElementById('kaiCfg').classList.add('open');
-          showToast('Cola tua chave e salva pra ativar.');
-        }
-        if(kaiCfg.active && kaiCfg.key) document.getElementById('kaiCfg').classList.remove('open');
-        kaiSave(); kaiRefresh();
-      });
-      document.getElementById('kaiMic').addEventListener('click', function(){
-        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if(!SR){ showToast('Voz não funciona neste navegador. Digita pra mim.'); return; }
-        var rec = new SR(); rec.lang = 'pt-BR';
-        rec.onresult = function(ev){ document.getElementById('kaiInput').value = ev.results[0][0].transcript; };
-        rec.onerror = function(){ showToast('Não consegui ouvir. Tenta de novo.'); };
-        rec.start(); showToast('Ouvindo…');
-      });
-      document.getElementById('kaiForm').addEventListener('submit', function(e){
-        e.preventDefault();
-        var input = document.getElementById('kaiInput');
-        var text = input.value.trim(); if(!text) return;
-        input.value = '';
-        kaiMsg(text, 'me');
-        kaiHistory.push({role:'user', content:text});
-        if(!(kaiCfg.active && kaiCfg.key && kaiCfg.endpoint && kaiCfg.model)){
-          kaiMsg('Tô aqui, Sistema. Pra eu responder de verdade, ativa as APIs ali em cima e cola tua chave na engrenagem. A chave fica só no teu aparelho.', 'kai');
-          return;
-        }
-        var wait = kaiMsg('…', 'kai');
-        fetch(kaiCfg.endpoint, {
-          method:'POST',
-          headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + kaiCfg.key},
-          body:JSON.stringify({model:kaiCfg.model, messages:[{role:'system', content:'Você é o Kai, K-A.I, IA geral do KORVIL. Responda em português brasileiro, direto e curto.'}].concat(kaiHistory.slice(-12))})
-        }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-        .then(function(res){
-          var reply = res.j && res.j.choices && res.j.choices[0] && res.j.choices[0].message && res.j.choices[0].message.content;
-          if(!res.ok || !reply) throw new Error((res.j && res.j.error && res.j.error.message) || 'sem resposta');
-          wait.textContent = reply;
-          kaiHistory.push({role:'assistant', content:reply});
-          document.getElementById('kaiMsgs').scrollTop = 1e9;
-        }).catch(function(err){
-          wait.textContent = 'Não consegui falar com a API: ' + err.message + '. Confere a chave, o modelo e o endereço na engrenagem.';
-        });
-      });
-      kaiRefresh();
-
       /* ---------- Drawer / modals ---------- */
       .scrim{
         position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s;
@@ -1660,6 +1548,121 @@
           markTab();
         });
       });
+
+      /* ---------- Kai: painel vertical + APIs (chave só no aparelho) ---------- */
+      var KAI_PRESETS = {
+        groq:{endpoint:'https://api.groq.com/openai/v1/chat/completions', model:'llama-3.3-70b-versatile'},
+        openai:{endpoint:'https://api.openai.com/v1/chat/completions', model:'gpt-4o-mini'},
+        custom:{endpoint:'', model:''}
+      };
+      var kaiCfg = {provider:'groq', endpoint:KAI_PRESETS.groq.endpoint, model:KAI_PRESETS.groq.model, key:'', active:false};
+      try{ var savedKai = JSON.parse(localStorage.getItem('korvil-kai-api') || 'null'); if(savedKai) kaiCfg = Object.assign(kaiCfg, savedKai); }catch(e){}
+      var kaiHistory = [];
+      function kaiSave(){ try{ localStorage.setItem('korvil-kai-api', JSON.stringify(kaiCfg)); }catch(e){} }
+      function kaiMsg(text, who){
+        var box = document.getElementById('kaiMsgs');
+        var d = document.createElement('div');
+        d.className = 'kai-msg ' + who; d.textContent = text;
+        box.appendChild(d); box.scrollTop = box.scrollHeight;
+        return d;
+      }
+      function kaiRefresh(){
+        var on = !!(kaiCfg.active && kaiCfg.key);
+        document.getElementById('kaiApiBar').classList.toggle('on', on);
+        document.getElementById('kaiMini').classList.toggle('on', on);
+        document.getElementById('kaiApiSwitch').setAttribute('aria-checked', kaiCfg.active ? 'true' : 'false');
+        document.getElementById('kaiApiState').textContent = on ? 'ativadas' : (kaiCfg.active ? 'falta a chave' : 'desativadas');
+        document.getElementById('kaiStatus').textContent = on ? 'IA geral do KORVIL · API ligada' : 'IA geral do KORVIL';
+        document.getElementById('kaiProvider').value = kaiCfg.provider;
+        document.getElementById('kaiEndpoint').value = kaiCfg.endpoint;
+        document.getElementById('kaiModel').value = kaiCfg.model;
+        document.getElementById('kaiKey').value = kaiCfg.key;
+      }
+      function toggleKaiPanel(force){
+        var panel = document.getElementById('kaiPanel');
+        var open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
+        panel.classList.toggle('open', open);
+        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+        document.getElementById('kaiTab').setAttribute('aria-pressed', open ? 'true' : 'false');
+        if(open && !document.getElementById('kaiMsgs').children.length){
+          kaiMsg('Fala, Sistema. Sou o Kai, tua IA geral. Ativa as APIs ali em cima e cola tua chave na engrenagem pra eu responder de verdade.', 'kai');
+        }
+        if(open) document.getElementById('kaiInput').focus();
+      }
+      document.getElementById('kaiClose').addEventListener('click', function(){ toggleKaiPanel(false); });
+      document.getElementById('kaiMini').addEventListener('click', function(){ toggleKaiPanel(true); });
+      document.getElementById('kaiCfgBtn').addEventListener('click', function(){
+        document.getElementById('kaiCfg').classList.toggle('open');
+      });
+      document.getElementById('kaiProvider').addEventListener('change', function(){
+        kaiCfg.provider = this.value;
+        var pre = KAI_PRESETS[this.value];
+        if(pre && pre.endpoint){ kaiCfg.endpoint = pre.endpoint; kaiCfg.model = pre.model; }
+        kaiRefresh();
+      });
+      document.getElementById('kaiSaveCfg').addEventListener('click', function(){
+        kaiCfg.provider = document.getElementById('kaiProvider').value;
+        kaiCfg.endpoint = document.getElementById('kaiEndpoint').value.trim();
+        kaiCfg.model = document.getElementById('kaiModel').value.trim();
+        kaiCfg.key = document.getElementById('kaiKey').value.trim();
+        kaiSave(); kaiRefresh();
+        document.getElementById('kaiCfg').classList.remove('open'); showToast(kaiCfg.key ? 'API salva neste aparelho.' : 'Salvo. Falta colar a chave.');
+      });
+      document.getElementById('kaiClearCfg').addEventListener('click', function(){
+        kaiCfg.key = ''; kaiCfg.active = false; kaiSave(); kaiRefresh();
+        showToast('Chave apagada deste aparelho.');
+      });
+      document.getElementById('kaiApiSwitch').addEventListener('click', function(){
+        kaiCfg.key = document.getElementById('kaiKey').value.trim() || kaiCfg.key;
+        kaiCfg.endpoint = document.getElementById('kaiEndpoint').value.trim() || kaiCfg.endpoint;
+        kaiCfg.model = document.getElementById('kaiModel').value.trim() || kaiCfg.model;
+        kaiCfg.active = !kaiCfg.active;
+        if(kaiCfg.active && !kaiCfg.key){
+          document.getElementById('kaiCfg').classList.add('open');
+          showToast('Cola tua chave e salva pra ativar.');
+        }
+        if(kaiCfg.active && kaiCfg.key) document.getElementById('kaiCfg').classList.remove('open');
+        kaiSave(); kaiRefresh();
+      });
+      document.getElementById('kaiMic').addEventListener('click', function(){
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if(!SR){ showToast('Voz não funciona neste navegador. Digita pra mim.'); return; }
+        var rec = new SR(); rec.lang = 'pt-BR';
+        rec.onresult = function(ev){ document.getElementById('kaiInput').value = ev.results[0][0].transcript; };
+        rec.onerror = function(){ showToast('Não consegui ouvir. Tenta de novo.'); };
+        rec.start(); showToast('Ouvindo…');
+      });
+      document.getElementById('kaiForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        var input = document.getElementById('kaiInput');
+        var text = input.value.trim(); if(!text) return;
+        input.value = '';
+        kaiMsg(text, 'me');
+        kaiHistory.push({role:'user', content:text});
+        if(!(kaiCfg.active && kaiCfg.key && kaiCfg.endpoint && kaiCfg.model)){
+          kaiMsg('Tô aqui, Sistema. Pra eu responder de verdade, ativa as APIs ali em cima e cola tua chave na engrenagem. A chave fica só no teu aparelho.', 'kai');
+          return;
+        }
+        var wait = kaiMsg('…', 'kai');
+        fetch(kaiCfg.endpoint, {
+          method:'POST',
+          headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + kaiCfg.key},
+          body:JSON.stringify({model:kaiCfg.model, messages:[{role:'system', content:'Você é o Kai, K-A.I, IA geral do KORVIL. Responda em português brasileiro, direto e curto.'}].concat(kaiHistory.slice(-12))})
+        }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+        .then(function(res){
+          var reply = res.j && res.j.choices && res.j.choices[0] && res.j.choices[0].message && res.j.choices[0].message.content;
+          if(!res.ok || !reply) throw new Error((res.j && res.j.error && res.j.error.message) || 'sem resposta');
+          wait.textContent = reply;
+          kaiHistory.push({role:'assistant', content:reply});
+          document.getElementById('kaiMsgs').scrollTop = 1e9;
+        }).catch(function(err){
+          wait.textContent = 'Não consegui falar com a API: ' + err.message + '. Confere a chave, o modelo e o endereço na engrenagem.';
+        });
+      });
+      kaiRefresh();
+
+      if(!document.getElementById('kaiTabIco').innerHTML) document.getElementById('kaiTabIco').innerHTML = KAI_AVATAR;
+      if(!document.getElementById('kaiHeadIco').innerHTML) document.getElementById('kaiHeadIco').innerHTML = BADGES.kai(36);
 
       /* ---------- Drawer / modals ---------- */
       var drawer = document.getElementById('drawer');
