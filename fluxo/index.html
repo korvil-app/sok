@@ -88,7 +88,6 @@
       }
       .icon-btn:hover{background:#15181b}
       .icon-btn svg{width:22px;height:22px}
-      .profile-btn{width:42px;height:42px;border:2px solid #19c8f2;color:#7fd8f2}
       /* Menu de cima: clicando, mostra embaixo as opções de salvar */
       #saveMenu{
         display:none;position:absolute;top:calc(var(--header-h) + 8px);left:12px;z-index:95;
@@ -282,6 +281,115 @@
       .prod .price small{color:var(--muted);font-weight:600}
 
       /* ---------- WhatsApp button ---------- */
+
+      /* ---------- Kai: painel vertical + APIs (chave só no aparelho) ---------- */
+      var KAI_PRESETS = {
+        groq:{endpoint:'https://api.groq.com/openai/v1/chat/completions', model:'llama-3.3-70b-versatile'},
+        openai:{endpoint:'https://api.openai.com/v1/chat/completions', model:'gpt-4o-mini'},
+        custom:{endpoint:'', model:''}
+      };
+      var kaiCfg = {provider:'groq', endpoint:KAI_PRESETS.groq.endpoint, model:KAI_PRESETS.groq.model, key:'', active:false};
+      try{ var savedKai = JSON.parse(localStorage.getItem('korvil-kai-api') || 'null'); if(savedKai) kaiCfg = Object.assign(kaiCfg, savedKai); }catch(e){}
+      var kaiHistory = [];
+      function kaiSave(){ try{ localStorage.setItem('korvil-kai-api', JSON.stringify(kaiCfg)); }catch(e){} }
+      function kaiMsg(text, who){
+        var box = document.getElementById('kaiMsgs');
+        var d = document.createElement('div');
+        d.className = 'kai-msg ' + who; d.textContent = text;
+        box.appendChild(d); box.scrollTop = box.scrollHeight;
+        return d;
+      }
+      function kaiRefresh(){
+        var on = !!(kaiCfg.active && kaiCfg.key);
+        document.getElementById('kaiApiBar').classList.toggle('on', on);
+        document.getElementById('kaiApiSwitch').setAttribute('aria-checked', kaiCfg.active ? 'true' : 'false');
+        document.getElementById('kaiApiState').textContent = on ? 'ativadas' : (kaiCfg.active ? 'falta a chave' : 'desativadas');
+        document.getElementById('kaiStatus').textContent = on ? 'IA geral do KORVIL · API ligada' : 'IA geral do KORVIL';
+        document.getElementById('kaiProvider').value = kaiCfg.provider;
+        document.getElementById('kaiEndpoint').value = kaiCfg.endpoint;
+        document.getElementById('kaiModel').value = kaiCfg.model;
+        document.getElementById('kaiKey').value = kaiCfg.key;
+      }
+      function toggleKaiPanel(force){
+        var panel = document.getElementById('kaiPanel');
+        var open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
+        panel.classList.toggle('open', open);
+        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+        document.getElementById('kaiTab').setAttribute('aria-pressed', open ? 'true' : 'false');
+        if(open && !document.getElementById('kaiMsgs').children.length){
+          kaiMsg('Fala, Sistema. Sou o Kai, tua IA geral. Ativa as APIs ali em cima e cola tua chave na engrenagem pra eu responder de verdade.', 'kai');
+        }
+        if(open) document.getElementById('kaiInput').focus();
+      }
+      document.getElementById('kaiClose').addEventListener('click', function(){ toggleKaiPanel(false); });
+      document.getElementById('kaiCfgBtn').addEventListener('click', function(){
+        document.getElementById('kaiCfg').classList.toggle('open');
+      });
+      document.getElementById('kaiProvider').addEventListener('change', function(){
+        kaiCfg.provider = this.value;
+        var pre = KAI_PRESETS[this.value];
+        if(pre && pre.endpoint){ kaiCfg.endpoint = pre.endpoint; kaiCfg.model = pre.model; }
+        kaiRefresh();
+      });
+      document.getElementById('kaiSaveCfg').addEventListener('click', function(){
+        kaiCfg.provider = document.getElementById('kaiProvider').value;
+        kaiCfg.endpoint = document.getElementById('kaiEndpoint').value.trim();
+        kaiCfg.model = document.getElementById('kaiModel').value.trim();
+        kaiCfg.key = document.getElementById('kaiKey').value.trim();
+        kaiSave(); kaiRefresh();
+        showToast(kaiCfg.key ? 'API salva neste aparelho.' : 'Salvo. Falta colar a chave.');
+      });
+      document.getElementById('kaiClearCfg').addEventListener('click', function(){
+        kaiCfg.key = ''; kaiCfg.active = false; kaiSave(); kaiRefresh();
+        showToast('Chave apagada deste aparelho.');
+      });
+      document.getElementById('kaiApiSwitch').addEventListener('click', function(){
+        kaiCfg.key = document.getElementById('kaiKey').value.trim() || kaiCfg.key;
+        kaiCfg.endpoint = document.getElementById('kaiEndpoint').value.trim() || kaiCfg.endpoint;
+        kaiCfg.model = document.getElementById('kaiModel').value.trim() || kaiCfg.model;
+        kaiCfg.active = !kaiCfg.active;
+        if(kaiCfg.active && !kaiCfg.key){
+          document.getElementById('kaiCfg').classList.add('open');
+          showToast('Cola tua chave e salva pra ativar.');
+        }
+        kaiSave(); kaiRefresh();
+      });
+      document.getElementById('kaiMic').addEventListener('click', function(){
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if(!SR){ showToast('Voz não funciona neste navegador. Digita pra mim.'); return; }
+        var rec = new SR(); rec.lang = 'pt-BR';
+        rec.onresult = function(ev){ document.getElementById('kaiInput').value = ev.results[0][0].transcript; };
+        rec.onerror = function(){ showToast('Não consegui ouvir. Tenta de novo.'); };
+        rec.start(); showToast('Ouvindo…');
+      });
+      document.getElementById('kaiForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        var input = document.getElementById('kaiInput');
+        var text = input.value.trim(); if(!text) return;
+        input.value = '';
+        kaiMsg(text, 'me');
+        kaiHistory.push({role:'user', content:text});
+        if(!(kaiCfg.active && kaiCfg.key && kaiCfg.endpoint && kaiCfg.model)){
+          kaiMsg('Tô aqui, Sistema. Pra eu responder de verdade, ativa as APIs ali em cima e cola tua chave na engrenagem. A chave fica só no teu aparelho.', 'kai');
+          return;
+        }
+        var wait = kaiMsg('…', 'kai');
+        fetch(kaiCfg.endpoint, {
+          method:'POST',
+          headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + kaiCfg.key},
+          body:JSON.stringify({model:kaiCfg.model, messages:[{role:'system', content:'Você é o Kai, K-A.I, IA geral do KORVIL. Responda em português brasileiro, direto e curto.'}].concat(kaiHistory.slice(-12))})
+        }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+        .then(function(res){
+          var reply = res.j && res.j.choices && res.j.choices[0] && res.j.choices[0].message && res.j.choices[0].message.content;
+          if(!res.ok || !reply) throw new Error((res.j && res.j.error && res.j.error.message) || 'sem resposta');
+          wait.textContent = reply;
+          kaiHistory.push({role:'assistant', content:reply});
+          document.getElementById('kaiMsgs').scrollTop = 1e9;
+        }).catch(function(err){
+          wait.textContent = 'Não consegui falar com a API: ' + err.message + '. Confere a chave, o modelo e o endereço na engrenagem.';
+        });
+      });
+      kaiRefresh();
 
       /* ---------- Drawer / modals ---------- */
       .scrim{
@@ -485,9 +593,48 @@
       .tab-spacer{flex:1}
       .tab-spacer.left{flex:none;width:var(--rail-w)}
       .tab-btn[data-tab="korpo"]{flex:none;width:var(--names-w)}
-      .tab-btn[data-tab="kara"]{flex:none;width:33%}
-      #karaCorner{position:absolute;right:14px;bottom:calc(var(--tabbar-h) + 14px);z-index:44;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#050505;border:1px solid rgba(0,229,255,.65);box-shadow:0 0 14px rgba(0,229,255,.45);cursor:pointer;padding:0}
-      #karaCorner .badge-svg,#karaCorner .logo-wrap{width:46px;height:46px}
+      .tab-btn[data-tab="kai"]{flex:none;width:33%}
+      /* K-ARA pequeno no lugar do perfil, canto superior direito */
+      #karaTop{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#050505;border:1.5px solid rgba(0,229,255,.65);box-shadow:0 0 12px rgba(0,229,255,.4);cursor:pointer;padding:0;flex:none}
+      #karaTop .badge-svg,#karaTop .logo-wrap{width:34px;height:34px}
+      /* Kai na barra de baixo, onde ficava o botão do K-ARA */
+      #kaiTab .badge-svg,#kaiTab .logo-wrap{width:32px;height:32px}
+      /* Painel vertical do Kai: sobe da barra de baixo, limpo, dark neon */
+      #kaiPanel{position:absolute;right:12px;bottom:calc(var(--tabbar-h) + 10px);z-index:46;width:min(340px,calc(100% - 24px));height:min(540px,calc(100% - var(--header-h) - var(--tabbar-h) - 22px));display:flex;flex-direction:column;background:rgba(8,10,14,.97);border:1px solid rgba(0,229,255,.35);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 24px rgba(0,229,255,.15);overflow:hidden;transform:translateY(calc(100% + 16px));opacity:0;pointer-events:none;transition:transform .32s ease,opacity .32s ease}
+      #kaiPanel.open{transform:none;opacity:1;pointer-events:auto}
+      .kai-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(0,229,255,.16)}
+      .kai-head .badge-svg,.kai-head .logo-wrap{width:36px;height:36px;flex:none}
+      .kai-head b{display:block;font-size:.86rem;letter-spacing:.06em}
+      .kai-head small{display:block;font-size:.68rem;color:var(--muted);margin-top:1px}
+      .kai-head .sp{flex:1}
+      .kai-ico{width:34px;height:34px;min-height:34px;border-radius:50%;display:grid;place-items:center;color:#9adcf2;background:rgba(34,200,242,.08)}
+      .kai-ico svg{width:17px;height:17px}
+      .kai-api{display:flex;align-items:center;gap:9px;padding:10px 14px;border-bottom:1px solid rgba(0,229,255,.12);font-size:.76rem;font-weight:700}
+      .kai-api .dot{width:8px;height:8px;border-radius:50%;background:#5b6670;flex:none}
+      .kai-api.on .dot{background:#10c98d;box-shadow:0 0 8px #10c98d}
+      .kai-api small{color:var(--muted);font-weight:600}
+      .kai-switch{margin-left:auto;width:42px;height:24px;min-height:24px;border-radius:999px;background:#1c2228;position:relative;flex:none;transition:background .2s}
+      .kai-switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#8b97a1;transition:.2s}
+      .kai-switch[aria-checked="true"]{background:rgba(16,201,141,.35)}
+      .kai-switch[aria-checked="true"]::after{left:21px;background:#10c98d;box-shadow:0 0 8px rgba(16,201,141,.8)}
+      #kaiCfg{display:none;padding:12px 14px;border-bottom:1px solid rgba(0,229,255,.12);background:rgba(34,200,242,.04)}
+      #kaiCfg.open{display:block}
+      #kaiCfg label{display:block;font-size:.66rem;font-weight:800;letter-spacing:.08em;color:var(--muted);margin:8px 0 4px}
+      #kaiCfg label:first-child{margin-top:0}
+      #kaiCfg select,#kaiCfg input{width:100%;background:#07090c;border:1px solid #232b33;border-radius:10px;color:var(--text);padding:9px 11px;font:inherit;font-size:.8rem;min-height:2.5rem}
+      #kaiCfg .row{display:flex;gap:8px;margin-top:11px}
+      #kaiCfg .row button{flex:1;padding:9px;border-radius:10px;font-size:.76rem;font-weight:800;background:linear-gradient(135deg,#19b8e6,#0e7fd6);color:#fff}
+      #kaiCfg .row button.ghost{background:#151a1f;color:#c7d2da}
+      #kaiCfg p{margin:9px 0 0;font-size:.66rem;line-height:1.45;color:var(--muted-2)}
+      #kaiMsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none}
+      #kaiMsgs::-webkit-scrollbar{display:none}
+      .kai-msg{max-width:86%;padding:9px 12px;border-radius:16px;font-size:.82rem;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+      .kai-msg.kai{align-self:flex-start;background:#141a20;border:1px solid rgba(0,229,255,.14);border-bottom-left-radius:5px}
+      .kai-msg.me{align-self:flex-end;background:linear-gradient(135deg,#0e7fd6,#19b8e6);color:#fff;border-bottom-right-radius:5px}
+      .kai-form{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid rgba(0,229,255,.14)}
+      .kai-form input{flex:1;min-width:0;background:#07090c;border:1px solid #232b33;border-radius:999px;color:var(--text);padding:10px 14px;font:inherit;font-size:.82rem;min-height:2.6rem}
+      .kai-send{width:40px;height:40px;min-height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#19b8e6,#0e7fd6);color:#fff}
+      .kai-send svg{width:17px;height:17px}
       .tab-btn.active::after{
         content:"";position:absolute;bottom:5px;width:26px;height:3px;border-radius:2px;
         background:#00e5ff;box-shadow:0 0 9px rgba(0,229,255,.9);
@@ -539,7 +686,6 @@
         :root{--logo-w:76px;--logo-h:76px;--line-gap:36px;--arc-top:51px}
         #headerLogo{top:3px;padding-top:4px}
         .header-logo .logo-wrap{width:58px;height:58px}
-        .profile-btn{width:38px;height:38px}
         .rail-list{padding-right:27px}
         h1.page-title{font-size:.8rem;margin-bottom:10px}
         .sec-title{font-size:.82rem;margin:12px 0 7px;gap:7px}
@@ -606,9 +752,7 @@
       </button>
       <div class="header-logo block" id="headerLogo" role="img" aria-label="GENESIS" tabindex="0"></div>
       <span id="dnaIco" role="img" aria-label="DNA" title="DNA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9M8.6 6h6.8M8.6 18h6.8M10 12h4"/></svg></span>
-      <div class="icon-btn profile-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>
-      </div>
+      <button id="karaTop" type="button" aria-label="K-ARA" title="K-ARA"></button>
     </header>
 
     <div id="saveMenu" role="menu" aria-label="Opções de salvar">
@@ -729,7 +873,33 @@
       <figure><img id="animImg" src="animacoes/armadura.gif" alt="Armadura"><figcaption id="animCap">ARMADURA</figcaption></figure>
     </section>
 
-    <button id="karaCorner" type="button" aria-label="K-ARA" title="K-ARA"></button>
+    <section id="kaiPanel" aria-label="Chat do K-A.I" aria-hidden="true">
+      <div class="kai-head"><span id="kaiHeadIco"></span><span><b>K-A.I</b><small id="kaiStatus">IA geral do KORVIL</small></span><span class="sp"></span>
+        <button class="kai-ico" id="kaiCfgBtn" type="button" aria-label="Configurar APIs" title="Configurar APIs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></button>
+        <button class="kai-ico" id="kaiClose" type="button" aria-label="Fechar chat do K-A.I"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="kai-api" id="kaiApiBar"><span class="dot"></span><span>APIs</span><small id="kaiApiState">desativadas</small>
+        <button class="kai-switch" id="kaiApiSwitch" type="button" role="switch" aria-checked="false" aria-label="Ativar APIs"></button>
+      </div>
+      <div id="kaiCfg">
+        <label for="kaiProvider">PROVEDOR</label>
+        <select id="kaiProvider"><option value="groq">Groq</option><option value="openai">OpenAI</option><option value="custom">Personalizado</option></select>
+        <label for="kaiEndpoint">ENDEREÇO DA API</label>
+        <input id="kaiEndpoint" type="url" autocomplete="off" spellcheck="false" />
+        <label for="kaiModel">MODELO</label>
+        <input id="kaiModel" type="text" autocomplete="off" spellcheck="false" />
+        <label for="kaiKey">SUA CHAVE</label>
+        <input id="kaiKey" type="password" autocomplete="off" placeholder="Cole sua chave aqui" />
+        <div class="row"><button id="kaiSaveCfg" type="button">Salvar no aparelho</button><button id="kaiClearCfg" class="ghost" type="button">Apagar</button></div>
+        <p>A chave fica guardada só neste aparelho, nunca no código da página.</p>
+      </div>
+      <div id="kaiMsgs"></div>
+      <form class="kai-form" id="kaiForm">
+        <button class="kai-ico" id="kaiMic" type="button" aria-label="Falar com o K-A.I"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <input id="kaiInput" type="text" autocomplete="off" placeholder="Fala comigo…" aria-label="Mensagem para o K-A.I" />
+        <button class="kai-send" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20v-6l8-2-8-2V4l19 8-19 8z"/></svg></button>
+      </form>
+    </section>
 
     <!-- Barra inferior tipo aplicativo -->
     <nav class="tabbar" aria-label="K-ORPO e K-ARA">
@@ -739,9 +909,9 @@
         <span>K-ORPO</span>
       </button>
       <span class="tab-spacer" aria-hidden="true"></span>
-      <button class="tab-btn" type="button" data-tab="kara" aria-pressed="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="8.8" cy="10" r=".6" fill="currentColor"/><circle cx="15.2" cy="10" r=".6" fill="currentColor"/><path d="M8.4 14.6c1 1.3 2.3 2 3.6 2s2.6-.7 3.6-2"/></svg>
-        <span>K-ARA</span>
+      <button class="tab-btn" id="kaiTab" type="button" data-tab="kai" aria-pressed="false" aria-label="K-A.I">
+        <span id="kaiTabIco"></span>
+        <span>K-A.I</span>
       </button>
     </nav>
 
@@ -758,30 +928,6 @@
       <nav id="drawerNav"></nav>
       <div class="drawer-foot">S.O.K — Sistema Operacional Korvil · v-2026</div>
     </aside>
-
-    <div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
-      <div class="modal-box">
-        <button class="icon-btn close-x" data-close aria-label="Fechar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
-        <h2 id="profileTitle">Perfil</h2>
-        <p class="sub">Entre para acessar seus serviços KORVIL.</p>
-        <form id="profileForm">
-          <div class="field">
-            <label for="pfName">Nome</label>
-            <input id="pfName" type="text" autocomplete="name" placeholder="Seu nome" />
-          </div>
-          <div class="field">
-            <label for="pfMail">E-mail</label>
-            <input id="pfMail" type="email" autocomplete="email" placeholder="voce@email.com" />
-          </div>
-          <div class="modal-actions">
-            <button type="submit" class="cta">Entrar</button>
-            <button type="button" class="cta ghost" data-close>Cancelar</button>
-          </div>
-        </form>
-      </div>
-    </div>
 
     <div class="modal" id="waModal" role="dialog" aria-modal="true" aria-labelledby="waTitle">
       <div class="modal-box">
@@ -1385,11 +1531,13 @@
       var viewMode = 'home';
       var activeTab = 'home';
       function markTab(){
-        var karaCorner = document.getElementById('karaCorner');
-      if(!karaCorner.dataset.ready){
-      karaCorner.dataset.ready = '1';
-      karaCorner.innerHTML = BADGES.kara(46);
-      karaCorner.addEventListener('click', function(){
+        var karaTop = document.getElementById('karaTop');
+      if(karaTop && !karaTop.dataset.ready){
+      karaTop.dataset.ready = '1';
+      karaTop.innerHTML = BADGES.kara(34);
+      document.getElementById('kaiTabIco').innerHTML = BADGES.kai(32);
+      document.getElementById('kaiHeadIco').innerHTML = BADGES.kai(36);
+      karaTop.addEventListener('click', function(){
         showAnim('animacoes/corpo-com-armadura.gif','CORPO COM ARMADURA','korvil','KORVIL','Todas juntas');
         activeTab = 'kara'; markTab();
       });
@@ -1437,9 +1585,9 @@
       document.querySelectorAll('.tab-btn').forEach(function(b){
         b.addEventListener('click', function(){
           var tab = b.getAttribute('data-tab');
+          if(tab === 'kai'){ toggleKaiPanel(); return; }
           activeTab = tab;
           if(tab === 'korpo') showAnim('animacoes/armadura.gif','ARMADURA','sok','S.O.K','Corpo completo');
-          else if(tab === 'kara') showAnim('animacoes/corpo-com-armadura.gif','CORPO COM ARMADURA','korvil','KORVIL','Todas juntas');
           markTab();
         });
       });
@@ -1472,7 +1620,7 @@
         m.addEventListener('click', function(e){ if(e.target === m) closeModals(); });
       });
       document.addEventListener('keydown', function(e){
-        if(e.key === 'Escape'){ closeModals(); closeDrawer(); }
+        if(e.key === 'Escape'){ closeModals(); closeDrawer(); toggleKaiPanel(false); }
       });
 
       /* ---------- Toast ---------- */
@@ -2279,12 +2427,6 @@
         showToast('Blocos de volta ao lugar.');
       });
 
-      document.getElementById('profileForm').addEventListener('submit', function(e){
-        e.preventDefault();
-        var name = document.getElementById('pfName').value.trim();
-        closeModals();
-        showToast(name ? ('Olá, ' + name + '! Perfil de demonstração ativado.') : 'Perfil de demonstração ativado.');
-      });
 
       /* ---------- WhatsApp test ---------- */
       document.getElementById('waForm').addEventListener('submit', function(e){
