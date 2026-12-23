@@ -511,9 +511,9 @@
       /* Kai no cantinho inferior direito, bem no finalzinho */
       #kaiTab .badge-svg,#kaiTab .logo-wrap{width:46px;height:46px} /* mesmo tamanho dos ícones da lateral esquerda */
       /* Painel vertical do Kai: sobe da barra de baixo, limpo, dark neon */
-      #kaiPanel{position:absolute;left:auto;width:min(380px,calc(100% - var(--rail-w) - var(--names-w) - 90px));right:70px;bottom:calc(var(--tabbar-h) + 8px);z-index:46;height:min(540px,calc(100% - var(--header-h) - var(--tabbar-h) - 18px));display:flex;flex-direction:column;background:rgba(8,10,14,.97);border:1px solid rgba(0,229,255,.35);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 24px rgba(0,229,255,.15);overflow:hidden;transform:translateY(calc(100% + 16px));opacity:0;pointer-events:none;transition:transform .32s ease,opacity .32s ease}
+      #kaiPanel{position:absolute;left:auto;width:min(320px,calc(100% - 16px));right:8px;bottom:calc(var(--tabbar-h) + 8px);z-index:46;height:min(540px,calc(100% - var(--header-h) - var(--tabbar-h) - 18px));display:flex;flex-direction:column;background:rgba(8,10,14,.97);border:1px solid rgba(0,229,255,.35);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 24px rgba(0,229,255,.15);overflow:hidden;transform:translateY(calc(100% + 16px));opacity:0;pointer-events:none;transition:transform .32s ease,opacity .32s ease}
       #kaiPanel.open{transform:none;opacity:1;pointer-events:auto}
-      @media (max-width:760px){#kaiPanel{left:auto;width:min(340px,calc(100% - 16px));right:8px}}
+      @media (max-width:760px){#kaiPanel{left:auto;width:min(260px,calc(100% - 16px));right:8px}}
       /* bordinha/traço de cima: painelzinho de trabalho */
       #kaiPanel::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#00e5ff,#7c3aed,transparent);box-shadow:0 0 12px rgba(0,229,255,.7);z-index:2}
       .kai-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(0,229,255,.16)}
@@ -1624,10 +1624,40 @@
         document.getElementById('kaiStatus').textContent = on ? 'IA geral do KORVIL · ' + ready.map(function(a){return a.name;}).join(' + ') : 'IA geral do KORVIL';
         if(render !== false) kaiRenderApis();
       }
+      /* Mini chat no cantinho: nunca em cima da armadura/tela.
+         Onde termina a borda da animação, começa a borda do Kai;
+         se faltar espaço, a animação encolhe um pouco para caber. */
+      function positionKaiPanel(){
+        var panel = document.getElementById('kaiPanel');
+        var img = document.getElementById('animImg');
+        var app = document.getElementById('app');
+        if(!panel.classList.contains('open')){ if(img) img.style.maxWidth = ''; return; }
+        var appR = app.getBoundingClientRect();
+        var imgR = img ? img.getBoundingClientRect() : null;
+        if(!app.classList.contains('mode-kara') || !imgR || !imgR.width){
+          panel.style.left = ''; panel.style.right = '8px'; panel.style.width = '';
+          if(img) img.style.maxWidth = '';
+          return;
+        }
+        var avail = appR.right - imgR.right - 16;
+        if(avail < 218){
+          img.style.maxWidth = Math.max(110, imgR.width - 2 * (218 - avail)) + 'px';
+          imgR = img.getBoundingClientRect();
+          avail = appR.right - imgR.right - 16;
+        }
+        var w = Math.max(190, Math.min(320, avail));
+        panel.style.width = w + 'px';
+        var left = imgR.right - appR.left + 8;
+        if(left + w <= appR.width - 8){ panel.style.left = left + 'px'; panel.style.right = 'auto'; }
+        else { panel.style.left = 'auto'; panel.style.right = '8px'; }
+      }
+      window.addEventListener('resize', positionKaiPanel);
       function toggleKaiPanel(force){
         var panel = document.getElementById('kaiPanel');
         var open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
         panel.classList.toggle('open', open);
+        positionKaiPanel();
+        if(open) requestAnimationFrame(positionKaiPanel);
         panel.setAttribute('aria-hidden', open ? 'false' : 'true');
         document.getElementById('kaiTab').setAttribute('aria-pressed', open ? 'true' : 'false');
         if(open && !document.getElementById('kaiMsgs').children.length){
