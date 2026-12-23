@@ -2700,7 +2700,7 @@
       };
       window.__torreIaExterna = function(badgeKey){
         var url = TORRE_EXTERNA_IA[badgeKey];
-        if(url) torreFrame.setAttribute('src', url);
+        if(url){ document.body.dataset.torreIa = badgeKey; torreFrame.setAttribute('src', url); }
       };
       /* Na aba interna: KORVIL entra animado na recepcao central
          do terreo; K-ALMA mostra o ambiente dela (andar 4) */
@@ -2718,7 +2718,7 @@
       }
       window.__torreIaInterna = function(badgeKey){
         var url = TORRE_INTERNA_IA[badgeKey];
-        if(url){ torreFrame.setAttribute('src', url); markElevador(badgeKey); }
+        if(url){ document.body.dataset.torreIa = badgeKey; torreFrame.setAttribute('src', url); markElevador(badgeKey); }
       };
       /* Clicar nos numeros do elevadorzinho vai para o andar */
       document.querySelectorAll('#elevadorPanel button').forEach(function(b){
@@ -2738,6 +2738,28 @@
         panel.style.paddingTop = ((bR.bottom - tR.top) / 5 + 6) + 'px';
       }
       window.addEventListener('resize', positionElevador);
+      /* Navegar como joguinho, com as setinhas do teclado:
+         cima/baixo passa pelas IAs da torre (KORVIL e os 4 setores),
+         esquerda/direita troca EXTERNA/INTERNA */
+      var TORRE_ORDEM = ['korvil','alma','afort','ktp','sistema'];
+      torreFrame.addEventListener('load', function(){
+        if(document.body.classList.contains('torre-open')) torreFrame.focus();
+      });
+      document.addEventListener('keydown', function(e){
+        if(!document.body.classList.contains('torre-open')) return;
+        if(e.target.closest && e.target.closest('input,textarea,select')) return;
+        var tab = document.body.dataset.torreTab;
+        if(e.key === 'ArrowLeft'){ e.preventDefault(); setTorreTab('externa'); return; }
+        if(e.key === 'ArrowRight'){ e.preventDefault(); setTorreTab('interna'); return; }
+        if(e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        var i = TORRE_ORDEM.indexOf(document.body.dataset.torreIa);
+        if(i < 0) i = 0;
+        i = (i + (e.key === 'ArrowDown' ? 1 : -1) + TORRE_ORDEM.length) % TORRE_ORDEM.length;
+        var badgeKey = TORRE_ORDEM[i];
+        if(tab === 'interna') window.__torreIaInterna(badgeKey);
+        else window.__torreIaExterna(badgeKey);
+      });
       function setTorre(open){
         if(open) setTorreTab('externa', true);
         torrePanel.classList.toggle('open', open);
