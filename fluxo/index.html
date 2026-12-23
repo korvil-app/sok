@@ -203,11 +203,13 @@
          direcao do K-ALMA ate a parte final do SISTEMA K; na direcao do
          corvo/KORVIL, acima do K-ALMA, nao tem nada. So CSS, leve. */
       #bodyNamesList{position:relative}
-      .dna-helix{position:absolute;left:auto;right:8px;width:36px;pointer-events:none;z-index:1}
+      .dna-helix{position:absolute;left:auto;right:2px;width:56px;pointer-events:none;z-index:1;perspective:520px}
       .dna-helix svg{width:100%;height:100%;display:block;overflow:visible;
-        filter:drop-shadow(0 0 4px rgba(127,231,255,.85)) drop-shadow(0 0 10px rgba(167,139,250,.45));
-        transform-origin:50% 50%;animation:dnaTurn 18s linear infinite}
-      @keyframes dnaTurn{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+        filter:drop-shadow(0 0 5px rgba(127,231,255,.9)) drop-shadow(0 0 13px rgba(167,139,250,.55));
+        transform-origin:50% 50%;transform-style:preserve-3d;will-change:transform;
+        animation:dnaTurn 18s linear infinite,dnaGlow 4.5s ease-in-out infinite}
+      @keyframes dnaTurn{0%{transform:rotateX(5deg) rotateY(0deg)}50%{transform:rotateX(-5deg) rotateY(180deg)}100%{transform:rotateX(5deg) rotateY(360deg)}}
+      @keyframes dnaGlow{0%,100%{filter:drop-shadow(0 0 4px rgba(127,231,255,.75)) drop-shadow(0 0 10px rgba(167,139,250,.4))}50%{filter:drop-shadow(0 0 7px rgba(0,255,255,.95)) drop-shadow(0 0 16px rgba(167,139,250,.65))}}
       @media (prefers-reduced-motion:reduce){.dna-helix svg{animation:none}}
       .body-name.div{padding:0}
       /* Barra das partes do corpo ao lado da lateral: só ao clicar no S.O.K. */
@@ -604,7 +606,7 @@
         :root{--rail-w:84px;--header-h:54px;--names-w:76px}
         .body-name{font-size:.56rem}
         .body-name.dna-base{font-size:.62rem}
-        .dna-helix{left:auto;right:6px;width:30px}
+        .dna-helix{left:auto;right:1px;width:46px}
         body{padding:8px 6px max(8px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
         .board{padding:6px;border-radius:20px}
         .app{border-radius:15px;height:calc(100dvh - 158px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));min-height:400px}
@@ -1370,22 +1372,29 @@
       };
       /* Helice do DNA: duas fitas + degraus, neon holografico.
          Gira devagarinho so no CSS (dnaTurn), sem pesar. */
-      var DNA_HELIX = '<svg viewBox="0 0 40 120" preserveAspectRatio="none" aria-hidden="true">'
+      var DNA_HELIX = '<svg viewBox="0 0 60 120" preserveAspectRatio="none" aria-hidden="true">'
         + '<defs><linearGradient id="dnaCores" x1="0" y1="0" x2="0" y2="1">'
         + '<stop offset="0" stop-color="#ffffff"/><stop offset=".33" stop-color="#808080"/>'
         + '<stop offset=".66" stop-color="#000000"/><stop offset="1" stop-color="#00ffff"/>'
         + '</linearGradient></defs>'
-        + '<path d="M20 0 C36 10 36 20 20 30 C4 40 4 50 20 60 C36 70 36 80 20 90 C4 100 4 110 20 120" fill="none" stroke="url(#dnaCores)" stroke-width="2.4" stroke-linecap="round"/>'
-        + '<path d="M20 0 C4 10 4 20 20 30 C36 40 36 50 20 60 C4 70 4 80 20 90 C36 100 36 110 20 120" fill="none" stroke="url(#dnaCores)" stroke-width="2.4" stroke-linecap="round" opacity=".65"/>'
-        + '<g stroke-width="1.6" stroke-linecap="round" opacity=".85">'
-        + '<path d="M13 7.5h14M8.5 15h23M13 22.5h14" stroke="#ffffff"/>'
-        + '<path d="M13 37.5h14M8.5 45h23M13 52.5h14" stroke="#808080"/>'
-        + '<path d="M13 67.5h14M8.5 75h23M13 82.5h14" stroke="#000000" style="filter:drop-shadow(0 0 2px rgba(255,255,255,.9))"/>'
-        + '<path d="M13 97.5h14M8.5 105h23M13 112.5h14" stroke="#00ffff"/></g>'
-        + '<circle cx="27" cy="7.5" r="1.8" fill="#ffffff"/><circle cx="13" cy="22.5" r="1.8" fill="#ffffff"/>'
-        + '<circle cx="27" cy="37.5" r="1.8" fill="#808080"/><circle cx="13" cy="52.5" r="1.8" fill="#808080"/>'
-        + '<circle cx="27" cy="67.5" r="1.8" fill="#000000" stroke="rgba(255,255,255,.85)" stroke-width=".5"/><circle cx="13" cy="82.5" r="1.8" fill="#000000" stroke="rgba(255,255,255,.85)" stroke-width=".5"/>'
-        + '<circle cx="27" cy="97.5" r="1.8" fill="#00ffff"/><circle cx="13" cy="112.5" r="1.8" fill="#00ffff"/></svg>';
+        /* brilho de fundo das duas fitas (profundidade 3D) */
+        + '<path d="M30 0 C56 9 56 21 30 30 C4 39 4 51 30 60 C56 69 56 81 30 90 C4 99 4 111 30 120" fill="none" stroke="url(#dnaCores)" stroke-width="7" stroke-linecap="round" opacity=".16"/>'
+        + '<path d="M30 0 C4 9 4 21 30 30 C56 39 56 51 30 60 C4 69 4 81 30 90 C56 99 56 111 30 120" fill="none" stroke="url(#dnaCores)" stroke-width="7" stroke-linecap="round" opacity=".12"/>'
+        /* degraus ligando as fitas, nas cores dos setores */
+        + '<g stroke-width="2" stroke-linecap="round" opacity=".9">'
+        + '<path d="M19 7.5h22M12 15h36M19 22.5h22" stroke="#ffffff"/>'
+        + '<path d="M19 37.5h22M12 45h36M19 52.5h22" stroke="#808080"/>'
+        + '<path d="M19 67.5h22M12 75h36M19 82.5h22" stroke="#000000" style="filter:drop-shadow(0 0 2.5px rgba(255,255,255,.95))"/>'
+        + '<path d="M19 97.5h22M12 105h36M19 112.5h22" stroke="#00ffff"/></g>'
+        /* fitas principais em S, bem curvas */
+        + '<path d="M30 0 C56 9 56 21 30 30 C4 39 4 51 30 60 C56 69 56 81 30 90 C4 99 4 111 30 120" fill="none" stroke="url(#dnaCores)" stroke-width="3.4" stroke-linecap="round"/>'
+        + '<path d="M30 0 C4 9 4 21 30 30 C56 39 56 51 30 60 C4 69 4 81 30 90 C56 99 56 111 30 120" fill="none" stroke="url(#dnaCores)" stroke-width="3.4" stroke-linecap="round" opacity=".7"/>'
+        /* fio de luz por cima, da o volume 3D */
+        + '<path d="M30 0 C56 9 56 21 30 30 C4 39 4 51 30 60 C56 69 56 81 30 90 C4 99 4 111 30 120" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1" stroke-linecap="round"/>'
+        + '<circle cx="41" cy="7.5" r="2.7" fill="#ffffff"/><circle cx="19" cy="22.5" r="2.7" fill="#ffffff"/>'
+        + '<circle cx="41" cy="37.5" r="2.7" fill="#808080"/><circle cx="19" cy="52.5" r="2.7" fill="#808080"/>'
+        + '<circle cx="41" cy="67.5" r="2.7" fill="#000000" stroke="rgba(255,255,255,.9)" stroke-width=".7"/><circle cx="19" cy="82.5" r="2.7" fill="#000000" stroke="rgba(255,255,255,.9)" stroke-width=".7"/>'
+        + '<circle cx="41" cy="97.5" r="2.7" fill="#00ffff"/><circle cx="19" cy="112.5" r="2.7" fill="#00ffff"/></svg>';
       function syncBodyNames(){
         var list = document.getElementById('railList');
         var box = document.getElementById('bodyNamesList');
