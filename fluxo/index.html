@@ -102,6 +102,14 @@
       }
       #saveMenu button:hover{background:#151a1f;color:#7fd8f2}
       #saveMenu button small{display:block;margin-top:2px;font-size:.74rem;font-weight:600;color:var(--muted)}
+      /* TORRE: abre do lado direito, maior parte da tela ate o final,
+         mantendo a lista das IAs na borda esquerda; com a torre aberta
+         o DNA nao aparece */
+      #torrePanel{position:absolute;left:var(--rail-w);right:0;top:var(--header-h);bottom:var(--tabbar-h);z-index:44;background:#000;display:none}
+      #torrePanel.open{display:block}
+      #torrePanel iframe{width:100%;height:100%;border:0;display:block;background:#000}
+      #torreClose{position:absolute;top:10px;right:10px;z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(8,10,14,.85);border:1px solid rgba(0,229,255,.45);color:#dff6ff;font-size:1rem;font-weight:800}
+      body.torre-open .dna-helix,body.torre-open .body-ico.dna-name,body.torre-open .body-ico.dna-sigla{display:none!important}
       /* destaque circular da Central: 88x88, topo 4px, fundo circular em
          gradiente até o topo; borda azul só no arco inferior, encostando
          nas linhas azuis das laterais, sem subir pelas laterais */
@@ -687,12 +695,17 @@
 
     <div id="saveMenu" role="menu" aria-label="Opções de salvar">
       <div class="save-title">SALVAR</div>
+      <button id="torreBtn" type="button" role="menuitem">TORRE<small>Mostrar a Torre K do lado direito</small></button>
       <button id="saveDlBtn" type="button" role="menuitem">Salvar tela como está<small>Baixar o arquivo completo, com a tela do jeito que está</small></button>
       <button id="saveCpBtn" type="button" role="menuitem">Copiar código completo<small>Copiar todo o código, com a tela do jeito que está</small></button>
     </div>
 
     <aside class="rail" id="rail" aria-label="Serviços"></aside>
     <aside id="bodyNames" aria-label="Partes do corpo"><div id="bodyNamesList"></div></aside>
+    <section id="torrePanel" aria-label="Torre K" aria-hidden="true">
+      <button id="torreClose" type="button" aria-label="Fechar a Torre" title="Fechar a Torre">✕</button>
+      <iframe id="torreFrame" title="Torre K" loading="lazy"></iframe>
+    </section>
 
     <main>
       <div class="wrap" id="view"></div>
@@ -2620,6 +2633,25 @@
       document.addEventListener('click', function(e){
         if(saveMenu.classList.contains('open') && !e.target.closest('#saveMenu')) closeSaveMenu();
       });
+      /* TORRE (por enquanto so torre): abre a animacao externa da
+         Torre K do lado direito, preenchendo a maior parte da tela
+         ate o final, mantendo a lista das IAs na borda esquerda.
+         Com a torre aberta, o DNA nao aparece. */
+      var torrePanel = document.getElementById('torrePanel');
+      var torreFrame = document.getElementById('torreFrame');
+      function setTorre(open){
+        if(open && !torreFrame.getAttribute('src')){
+          torreFrame.setAttribute('src','https://korvil-app.github.io/alfa/mapa-k/torre-k/');
+        }
+        torrePanel.classList.toggle('open', open);
+        torrePanel.setAttribute('aria-hidden', open ? 'false' : 'true');
+        document.body.classList.toggle('torre-open', open);
+      }
+      document.getElementById('torreBtn').addEventListener('click', function(){
+        closeSaveMenu();
+        setTorre(!torrePanel.classList.contains('open'));
+      });
+      document.getElementById('torreClose').addEventListener('click', function(){ setTorre(false); });
       document.addEventListener('keydown', function(e){
         if(e.key === 'Escape') closeSaveMenu();
       });
