@@ -110,6 +110,12 @@
       #torrePanel iframe{width:100%;height:100%;border:0;display:block;background:#000}
       #torreClose{position:absolute;top:10px;right:10px;z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(8,10,14,.85);border:1px solid rgba(0,229,255,.45);color:#dff6ff;font-size:1rem;font-weight:800}
       body.torre-open .dna-helix,body.torre-open .body-ico.dna-name,body.torre-open .body-ico.dna-sigla{display:none!important}
+      /* Abas da torre no menu esquerdo superior: EXTERNA primeiro,
+         INTERNA depois; so aparecem com a torre aberta */
+      #torreTabs{display:none;gap:6px;padding:4px 2px 8px}
+      body.torre-open #torreTabs{display:flex}
+      #saveMenu #torreTabs button{flex:1;width:auto;text-align:center;padding:9px 6px;border:1px solid var(--line);font-size:.78rem;letter-spacing:.08em}
+      #saveMenu #torreTabs button.active{background:rgba(0,229,255,.14);border-color:rgba(0,229,255,.55);color:#7fe7ff}
       /* destaque circular da Central: 88x88, topo 4px, fundo circular em
          gradiente até o topo; borda azul só no arco inferior, encostando
          nas linhas azuis das laterais, sem subir pelas laterais */
@@ -696,6 +702,10 @@
     <div id="saveMenu" role="menu" aria-label="Opções de salvar">
       <div class="save-title">SALVAR</div>
       <button id="torreBtn" type="button" role="menuitem">TORRE<small>Mostrar a Torre K do lado direito</small></button>
+      <div id="torreTabs" role="tablist" aria-label="Torre externa ou interna">
+        <button id="torreExtBtn" type="button" role="tab" class="active">EXTERNA</button>
+        <button id="torreIntBtn" type="button" role="tab">INTERNA</button>
+      </div>
       <button id="saveDlBtn" type="button" role="menuitem">Salvar tela como está<small>Baixar o arquivo completo, com a tela do jeito que está</small></button>
       <button id="saveCpBtn" type="button" role="menuitem">Copiar código completo<small>Copiar todo o código, com a tela do jeito que está</small></button>
     </div>
@@ -1235,6 +1245,14 @@
       var BADGE_PAGE = { sistema:'sistema', ktp:'ktp', afort:'afortunado', alma:'alma',
         loja:'loja', delivery:'delivery' };
       function openIa(name, badgeKey, desc){
+        /* Na torre, clicar nas IAs nao mostra as coisas da tela
+           inicial (ex.: S.O.K. sem partes do corpo); clicar no
+           KORVIL volta para a animacao inicial da torre externa */
+        if(document.body.classList.contains('torre-open')){
+          document.body.classList.remove('show-body');
+          if(badgeKey === 'korvil' && window.__torreExterna) window.__torreExterna();
+          return;
+        }
         document.body.classList.toggle('show-body', badgeKey === 'sok');
         if(badgeKey === 'korvil'){
           showAnim('animacoes/corpo-com-armadura.gif','CORPO COM ARMADURA','korvil','KORVIL','Todas juntas');
@@ -2639,14 +2657,28 @@
          Com a torre aberta, o DNA nao aparece. */
       var torrePanel = document.getElementById('torrePanel');
       var torreFrame = document.getElementById('torreFrame');
+      /* EXTERNA primeiro: fora da torre, mapa do terreno, garagens.
+         INTERNA depois: dentro da Torre K. Sempre abre na externa. */
+      var TORRE_URL = {
+        externa:'https://korvil-app.github.io/alfa/mapa-k/',
+        interna:'https://korvil-app.github.io/alfa/mapa-k/torre-k/'
+      };
+      function setTorreTab(tab, reload){
+        var url = TORRE_URL[tab];
+        if(reload || torreFrame.getAttribute('src') !== url) torreFrame.setAttribute('src', url);
+        document.getElementById('torreExtBtn').classList.toggle('active', tab === 'externa');
+        document.getElementById('torreIntBtn').classList.toggle('active', tab === 'interna');
+      }
+      window.__torreExterna = function(){ setTorreTab('externa', true); };
       function setTorre(open){
-        if(open && !torreFrame.getAttribute('src')){
-          torreFrame.setAttribute('src','https://korvil-app.github.io/alfa/mapa-k/torre-k/');
-        }
+        if(open) setTorreTab('externa', true);
         torrePanel.classList.toggle('open', open);
         torrePanel.setAttribute('aria-hidden', open ? 'false' : 'true');
         document.body.classList.toggle('torre-open', open);
+        if(!open) document.body.classList.remove('show-body');
       }
+      document.getElementById('torreExtBtn').addEventListener('click', function(){ closeSaveMenu(); setTorreTab('externa'); });
+      document.getElementById('torreIntBtn').addEventListener('click', function(){ closeSaveMenu(); setTorreTab('interna'); });
       document.getElementById('torreBtn').addEventListener('click', function(){
         closeSaveMenu();
         setTorre(!torrePanel.classList.contains('open'));
