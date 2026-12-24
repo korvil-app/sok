@@ -1826,6 +1826,158 @@
       });
       kaiRefresh(true);
 
+      /* Chaves das APIs pelo chat (2026-12-24): clicar no botão de ativar
+         as APIs faz o Kai pedir todas as chaves de uma vez aqui no chat,
+         formato NOME = chave, uma por linha. Salva só neste aparelho,
+         mantém todas ativas só para o Kai, sem apagar as já ativas.
+         As chaves não aparecem na conversa nem vão como mensagem
+         para nenhuma API. */
+      window.__korvilSalvarChaves = function(achados){
+        kaiCfg.active = true;
+        KAI_APIS.forEach(function(a){
+          if(achados.apis[a.id]){ kaiCfg.apis[a.id].key = achados.apis[a.id]; }
+          if(kaiCfg.apis[a.id].key) kaiCfg.apis[a.id].on = true;
+        });
+        if(achados.endpoint) kaiCfg.apis.custom.endpoint = achados.endpoint;
+        if(achados.model) kaiCfg.apis.custom.model = achados.model;
+        kaiSave(); kaiRefresh(true);
+      };
+      (function(){
+       if(window.__korvilChaves)return; window.__korvilChaves=1;
+       var ponte=window.KorvilApp||window.KorvilTelinha;
+       var aguardando=false, colado=null;
+       var NOMES={GROQ:'groq',GROQAPIKEY:'groq',OPENAI:'openai',OPENAIAPIKEY:'openai',
+        GEMINI:'gemini',GEMINIAPIKEY:'gemini',GOOGLEAI:'gemini',GOOGLEAPIKEY:'gemini',
+        CLOUDFLARE:'custom',PERSONALIZADA:'custom',CUSTOM:'custom',
+        CLOUDFLAREPERSONALIZADA:'custom',WORKER:'custom',CLOUDFLAREAPIKEY:'custom'};
+       var ROTULO={groq:'Groq',openai:'OpenAI',gemini:'Gemini',custom:'Cloudflare / Personalizada'};
+       var ORDEM=['groq','openai','gemini','custom'];
+       function norm(s){return String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');}
+       function analisar(texto){
+        if(!texto||String(texto).indexOf('=')<0)return null;
+        var achados={apis:{}};
+        var re=/([A-Za-z][A-Za-z0-9_-]*(?:[ \/_-]+[A-Za-z0-9_-]+)*)\s*=\s*(\S+)/g;
+        var m, algum=false;
+        while((m=re.exec(String(texto)))!==null){
+         var nome=norm(m[1]);
+         var valor=m[2].replace(/[,;]+$/,'');
+         if(!valor)continue;
+         if(NOMES[nome]){ achados.apis[NOMES[nome]]=valor; algum=true; }
+         else if(nome==='ACCESSTOKEN'){ if(!achados.apis.custom){achados.apis.custom=valor; algum=true;} }
+         else if(nome==='CLOUDFLAREENDPOINT'||nome==='CUSTOMENDPOINT'||nome==='ENDPOINT'||nome==='URLAPI'){
+           achados.endpoint=valor; algum=true; }
+         else if(nome==='MODELO'||nome==='MODEL'||nome==='CUSTOMMODEL'||nome==='CLOUDFLAREMODEL'){
+           achados.model=valor; algum=true; }
+        }
+        return algum?achados:null;
+       }
+       function msgKai(html){
+        var msgs=document.getElementById('kaiMsgs'); if(!msgs)return;
+        var d=document.createElement('div'); d.className='kai-msg kai';
+        d.innerHTML=html; msgs.appendChild(d); msgs.scrollTop=1e9;
+       }
+       function msgEu(texto){
+        var msgs=document.getElementById('kaiMsgs'); if(!msgs)return;
+        var d=document.createElement('div'); d.className='kai-msg me';
+        d.textContent=texto; msgs.appendChild(d); msgs.scrollTop=1e9;
+       }
+       function salvar(achados){
+        if(window.__korvilSalvarChaves){ window.__korvilSalvarChaves(achados); return; }
+        var cards=document.querySelectorAll('#kaiApiList .kai-api-card');
+        var mexeu=false;
+        ORDEM.forEach(function(id,i){
+         var card=cards[i]; if(!card)return;
+         if(achados.apis[id]){
+          var inp=card.querySelector('input[data-f="key"]');
+          if(inp){ inp.value=achados.apis[id];
+            inp.dispatchEvent(new Event('input',{bubbles:true})); mexeu=true; }
+         }
+         if(id==='custom'){
+          if(achados.endpoint){ var e=card.querySelector('input[data-f="endpoint"]');
+            if(e){ e.value=achados.endpoint; e.dispatchEvent(new Event('input',{bubbles:true})); mexeu=true; } }
+          if(achados.model){ var mo=card.querySelector('input[data-f="model"]');
+            if(mo){ mo.value=achados.model; mo.dispatchEvent(new Event('input',{bubbles:true})); mexeu=true; } }
+         }
+        });
+        if(!mexeu){
+         try{
+          var cfg=JSON.parse(localStorage.getItem('korvil-kai-api')||'null')||{active:true,apis:{}};
+          cfg.apis=cfg.apis||{}; cfg.active=true;
+          ORDEM.forEach(function(id){
+           cfg.apis[id]=cfg.apis[id]||{on:false,key:'',endpoint:'',model:''};
+           if(achados.apis[id]){ cfg.apis[id].key=achados.apis[id]; cfg.apis[id].on=true; }
+          });
+          if(achados.endpoint)cfg.apis.custom.endpoint=achados.endpoint;
+          if(achados.model)cfg.apis.custom.model=achados.model;
+          localStorage.setItem('korvil-kai-api',JSON.stringify(cfg));
+         }catch(err){}
+        }
+        var todas=document.getElementById('kaiAllOn');
+        if(todas)todas.click();
+       }
+       function pedirChaves(){
+        if(aguardando)return; aguardando=true;
+        msgKai('Envie todas as chaves de uma vez aqui no chat, Criador, uma por linha assim:<br>'
+         +'GROQ = sua chave<br>OPENAI = sua chave<br>GEMINI = sua chave<br>'
+         +'CLOUDFLARE = sua chave<br>'
+         +'Cola tudo, aperta enviar uma vez só, e eu salvo aqui no aparelho, só pra mim. '
+         +'Elas não aparecem na conversa.');
+        var input=document.getElementById('kaiInput'); if(input)input.focus();
+       }
+       var chaveBtn=document.getElementById('kaiApiSwitch');
+       if(chaveBtn)chaveBtn.addEventListener('click',function(){
+        setTimeout(function(){
+         if(chaveBtn.getAttribute('aria-checked')==='true')pedirChaves();
+        },60);
+       });
+       document.addEventListener('paste',function(e){
+        var alvo=e.target;
+        if(!alvo||alvo.id!=='kaiInput')return;
+        var texto=(e.clipboardData||window.clipboardData||{}).getData
+          ? (e.clipboardData||window.clipboardData).getData('text') : '';
+        if(texto&&(analisar(texto)||(aguardando&&texto.indexOf('=')>=0))){
+         e.preventDefault(); e.stopPropagation();
+         colado=texto;
+         alvo.value='\uD83D\uDD11 Chaves coladas \u2014 aperta enviar';
+        }
+       },true);
+       document.addEventListener('submit',function(e){
+        var form=e.target;
+        if(!form||form.id!=='kaiForm')return;
+        var input=document.getElementById('kaiInput');
+        var texto=colado||(input?input.value:'');
+        var achados=analisar(texto);
+        var baixa=String(texto).toLowerCase();
+        var flash=/(liga|acende|ativar?)\b[^.]*\b(flash|lanterna)\b/.test(baixa)?true
+          :/(desliga|apaga|desativar?)\b[^.]*\b(flash|lanterna)\b/.test(baixa)?false:null;
+        if(flash!==null&&!achados){
+         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+         if(input)input.value=''; colado=null;
+         msgEu(texto.trim());
+         if(ponte&&ponte.flash){ ponte.flash(flash);
+           msgKai(flash?'Flash ligado, Criador.':'Flash desligado, Criador.'); }
+         else msgKai('O flash eu ligo pelo app KORVIL no celular, Criador.');
+         return;
+        }
+        if(!colado&&!aguardando&&!achados)return;
+        if(!achados&&!aguardando&&!colado)return;
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        if(input)input.value=''; colado=null;
+        if(!achados){
+         msgKai('Não reconheci as chaves, Criador. Manda uma por linha assim: '
+          +'GROQ = sua chave. Não enviei nada pra nenhuma API.');
+         return;
+        }
+        aguardando=false;
+        salvar(achados);
+        var nomes=ORDEM.filter(function(id){return achados.apis[id];})
+          .map(function(id){return ROTULO[id];});
+        if(achados.endpoint||achados.model)nomes.push('endereço/modelo da Cloudflare');
+        msgKai('Pronto, Criador. Salvei e deixei ativas só pra mim: '
+         +nomes.join(', ')+'. Ficam só neste aparelho e não aparecem na conversa.');
+       },true);
+      })();
+
       if(!document.getElementById('kaiTabIco').innerHTML) document.getElementById('kaiTabIco').innerHTML = KAI_AVATAR;
       if(!document.getElementById('kaiHeadIco').innerHTML) document.getElementById('kaiHeadIco').innerHTML = BADGES.kai(36);
 
