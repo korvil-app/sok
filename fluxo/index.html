@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- KORVIL index atualizado: sem lapis azul, sem X vermelho nos icones; sem caixas de cada API; nomes e chaves tudo de uma vez no chat do Kai -->
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
@@ -583,23 +584,13 @@
       #kaiCfg .row button{flex:1;padding:9px;border-radius:10px;font-size:.76rem;font-weight:800;background:linear-gradient(135deg,#19b8e6,#0e7fd6);color:#fff}
       #kaiCfg .row button.ghost{background:#151a1f;color:#c7d2da}
       #kaiCfg p{margin:9px 0 0;font-size:.66rem;line-height:1.45;color:var(--muted-2)}
-      .kai-api-card{border:1px solid rgba(0,229,255,.18);border-radius:14px;padding:9px 10px;margin:0 0 8px;background:rgba(255,255,255,.02)}
-      .kai-api-card.on{border-color:rgba(16,201,141,.55);box-shadow:0 0 12px rgba(16,201,141,.15)}
-      .kai-api-top{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:800}
-      .kai-api-top .dot{width:8px;height:8px;border-radius:50%;background:#5b6670;flex:none}
-      .kai-api-card.on .dot{background:#10c98d;box-shadow:0 0 8px #10c98d}
-      .kai-api-top small{color:var(--muted);font-weight:600}
-      .kai-api-card input{margin-top:7px}
-      .kai-api-card .kai-switch{width:38px;height:22px;min-height:22px}
-      .kai-api-card .kai-switch::after{width:16px;height:16px}
-      .kai-api-card .kai-switch[aria-checked="true"]::after{left:19px}
       #kaiMsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none}
       #kaiMsgs::-webkit-scrollbar{display:none}
       .kai-msg{max-width:86%;padding:9px 12px;border-radius:16px;font-size:.82rem;line-height:1.5;white-space:pre-wrap;word-break:break-word}
       .kai-msg.kai{align-self:flex-start;background:#141a20;border:1px solid rgba(0,229,255,.14);border-bottom-left-radius:5px}
       .kai-msg.me{align-self:flex-end;background:linear-gradient(135deg,#0e7fd6,#19b8e6);color:#fff;border-bottom-right-radius:5px}
       .kai-form{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid rgba(0,229,255,.14)}
-      .kai-form input{flex:1;min-width:0;background:#07090c;border:1px solid #232b33;border-radius:999px;color:var(--text);padding:10px 14px;font:inherit;font-size:.82rem;min-height:2.6rem}
+      .kai-form input,.kai-form textarea{resize:none;flex:1;min-width:0;background:#07090c;border:1px solid #232b33;border-radius:999px;color:var(--text);padding:10px 14px;font:inherit;font-size:.82rem;min-height:2.6rem}
       .kai-send{width:40px;height:40px;min-height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#19b8e6,#0e7fd6);color:#fff}
       .kai-send svg{width:17px;height:17px}
       .tab-btn.active::after{
@@ -713,7 +704,13 @@
       @media (prefers-reduced-motion:reduce){
         *{transition:none!important}
       }
-    </style>
+    
+.edit-btn,.del-btn{display:none!important}
+.kai-api-status{display:flex;align-items:center;gap:7px;padding:6px 2px;font-size:.78rem;font-weight:700}
+.kai-api-status .dot{width:8px;height:8px;border-radius:50%;background:#5b6670;flex:none}
+.kai-api-status.on .dot{background:#10c98d;box-shadow:0 0 8px #10c98d}
+.kai-api-status small{color:var(--muted);font-weight:600}
+</style>
   </head>
   <body>
     <div class="board">
@@ -881,12 +878,12 @@
       <div id="kaiCfg">
         <div id="kaiApiList"></div>
         <div class="row"><button id="kaiAllOn" type="button">Ativar todas</button><button id="kaiClearCfg" class="ghost" type="button">Apagar chaves</button></div>
-        <p>Cola a chave de cada API e liga. O Kai usa todas juntas: se uma falhar ou bater o limite, ele chama a próxima sozinho. As chaves ficam só neste aparelho, nunca no código da página.</p>
+        <p>Sem caixas de cada API: envia os nomes e as chaves tudo de uma vez aqui no chat do Kai, uma por linha (GROQ = chave, OPENAI = chave, GEMINI = chave, CLOUDFLARE = chave) e aperta enviar uma vez só. O Kai salva e ativa todas juntas, só neste aparelho, nunca no código da página. Aqui só aparecem os nomes ativos/inativos, nunca os valores.</p>
       </div>
       <div id="kaiMsgs"></div>
       <form class="kai-form" id="kaiForm">
         <button class="kai-ico" id="kaiMic" type="button" aria-label="Falar com o K-A.I"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-        <input id="kaiInput" type="text" autocomplete="off" placeholder="Fala comigo…" aria-label="Mensagem para o K-A.I" />
+        <textarea id="kaiInput" rows="1" autocomplete="off" placeholder="Fala comigo… ou cola nomes e chaves tudo de uma vez" aria-label="Mensagem para o K-A.I"></textarea>
         <button class="kai-send" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20v-6l8-2-8-2V4l19 8-19 8z"/></svg></button>
       </form>
     </section>
@@ -947,7 +944,7 @@
     <div class="toast" id="toast" role="status"></div>
     </div>
     </div>
-    <div class="board-hint">Arraste por cima dos ícones para rolar · segure um ícone parado para mover (menu ↔ quadro, nunca duplica) · toque rápido abre · o lápis edita</div>
+    <div class="board-hint">Arraste por cima dos ícones para rolar · segure um ícone parado para mover (menu ↔ quadro, nunca duplica) · toque rápido abre</div>
     <div class="board-tools">
       <button id="saveBtn" class="save-primary" type="button">Salvar</button>
       <button id="undoBtn" type="button">Desfazer</button>
@@ -1204,10 +1201,9 @@
         back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg>'
       };
 
-      var PENCIL = '<button class="edit-btn" type="button" aria-label="Editar bloco" title="Editar">'
-        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5L17 3z"/></svg></button>';
-      var DEL = '<button class="del-btn" type="button" aria-label="Excluir bloco" title="Excluir">'
-        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+      /* Sem lapis azul e sem X vermelho nos icones das logos */
+      var PENCIL = '';
+      var DEL = '';
 
       /* ---------- Rendering ---------- */
       var view = document.getElementById('view');
@@ -1678,28 +1674,11 @@
         var list = document.getElementById('kaiApiList'); list.innerHTML = '';
         KAI_APIS.forEach(function(a){
           var c = kaiCfg.apis[a.id];
-          var card = document.createElement('div');
-          card.className = 'kai-api-card' + (kaiCfg.active && c.on && c.key ? ' on' : '');
-          card.innerHTML = '<div class="kai-api-top"><span class="dot"></span><span>' + a.name + '</span>'
-            + '<small>' + (c.key ? (c.on ? 'ligada' : 'desligada') : 'sem chave') + '</small>'
-            + '<button class="kai-switch" type="button" role="switch" aria-checked="' + (c.on ? 'true' : 'false') + '" aria-label="Ligar ' + a.name + '"></button></div>'
-            + (a.id === 'custom' ? '<input type="url" data-f="endpoint" placeholder="Endereço da API (Worker etc.)" autocomplete="off" spellcheck="false" />'
-                                 + '<input type="text" data-f="model" placeholder="Modelo" autocomplete="off" spellcheck="false" />' : '')
-            + '<input type="password" data-f="key" placeholder="Cole a chave do ' + a.name + '" autocomplete="off" />';
-          card.querySelectorAll('input').forEach(function(inp){
-            inp.value = c[inp.dataset.f] || '';
-            inp.addEventListener('input', function(){
-              c[inp.dataset.f] = inp.value.trim();
-              if(inp.dataset.f === 'key' && c.key){ c.on = true; kaiCfg.active = true; }
-              kaiSave(); kaiRefresh(false);
-            });
-          });
-          card.querySelector('.kai-switch').addEventListener('click', function(){
-            c.on = !c.on; if(c.on) kaiCfg.active = true;
-            if(c.on && !c.key) showToast('Cola a chave do ' + a.name + ' pra ligar.');
-            kaiSave(); kaiRefresh(true);
-          });
-          list.appendChild(card);
+          var row = document.createElement('div');
+          row.className = 'kai-api-status' + (kaiCfg.active && c.on && c.key ? ' on' : '');
+          row.innerHTML = '<span class="dot"></span><span>' + a.name + '</span>'
+            + '<small>' + (c.key ? (kaiCfg.active && c.on ? 'ativa' : 'inativa') : 'sem chave') + '</small>';
+          list.appendChild(row);
         });
       }
       function kaiRefresh(render){
@@ -1749,7 +1728,7 @@
         panel.setAttribute('aria-hidden', open ? 'false' : 'true');
         document.getElementById('kaiTab').setAttribute('aria-pressed', open ? 'true' : 'false');
         if(open && !document.getElementById('kaiMsgs').children.length){
-          kaiMsg('Fala, Sistema. Sou o Kai, tua IA geral. Liga as APIs ali em cima e cola as chaves na engrenagem pra eu responder de verdade, usando todas juntas.', 'kai');
+          kaiMsg('Fala, Sistema. Sou o Kai, tua IA geral. Envia os nomes e as chaves tudo de uma vez aqui no chat (GROQ = chave, uma por linha) pra eu responder de verdade, usando todas juntas.', 'kai');
         }
         if(open) document.getElementById('kaiInput').focus();
       }
@@ -1762,7 +1741,7 @@
         kaiCfg.active = true;
         KAI_APIS.forEach(function(a){ if(kaiCfg.apis[a.id].key) kaiCfg.apis[a.id].on = true; });
         kaiSave(); kaiRefresh(true);
-        showToast(kaiReady().length ? 'Todas as APIs com chave ligadas.' : 'Cola pelo menos uma chave.');
+        showToast(kaiReady().length ? 'Todas as APIs com chave ligadas.' : 'Envia nomes e chaves tudo de uma vez aqui no chat.');
       });
       document.getElementById('kaiClearCfg').addEventListener('click', function(){
         KAI_APIS.forEach(function(a){ kaiCfg.apis[a.id].key = ''; kaiCfg.apis[a.id].on = false; });
@@ -1773,7 +1752,7 @@
         kaiCfg.active = !kaiCfg.active;
         if(kaiCfg.active){
           KAI_APIS.forEach(function(a){ if(kaiCfg.apis[a.id].key) kaiCfg.apis[a.id].on = true; });
-          if(!kaiReady().length){ document.getElementById('kaiCfg').classList.add('open'); showToast('Cola uma chave pra ativar.'); }
+          if(!kaiReady().length){ showToast('Envia nomes e chaves tudo de uma vez aqui no chat.'); }
           else document.getElementById('kaiCfg').classList.remove('open');
         }
         kaiSave(); kaiRefresh(true);
@@ -1799,6 +1778,9 @@
           return {api:api, reply:reply};
         });
       }
+      document.getElementById('kaiInput').addEventListener('keydown', function(e){
+        if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); document.getElementById('kaiForm').requestSubmit(); }
+      });
       document.getElementById('kaiForm').addEventListener('submit', function(e){
         e.preventDefault();
         var input = document.getElementById('kaiInput');
@@ -1808,7 +1790,7 @@
         kaiHistory.push({role:'user', content:text});
         var ready = kaiReady();
         if(!ready.length){
-          kaiMsg('Tô aqui, Sistema. Pra eu responder de verdade, liga as APIs ali em cima e cola as chaves na engrenagem. Ficam só no teu aparelho.', 'kai');
+          kaiMsg('Tô aqui, Sistema. Pra eu responder de verdade, envia os nomes e as chaves tudo de uma vez aqui no chat, uma por linha: GROQ = chave. Ficam só no teu aparelho e não aparecem na conversa.', 'kai');
           return;
         }
         var wait = kaiMsg('…', 'kai');
@@ -1821,7 +1803,7 @@
           document.getElementById('kaiStatus').textContent = 'IA geral do KORVIL · respondeu: ' + res.api.name;
           document.getElementById('kaiMsgs').scrollTop = 1e9;
         }).catch(function(err){
-          wait.textContent = 'Não consegui falar com nenhuma API ligada: ' + err.message + '. Confere as chaves na engrenagem.';
+          wait.textContent = 'Não consegui falar com nenhuma API ligada: ' + err.message + '. Confere enviando nomes e chaves tudo de uma vez aqui no chat.';
         });
       });
       kaiRefresh(true);
@@ -1881,41 +1863,10 @@
         var d=document.createElement('div'); d.className='kai-msg me';
         d.textContent=texto; msgs.appendChild(d); msgs.scrollTop=1e9;
        }
-       function salvar(achados){
-        if(window.__korvilSalvarChaves){ window.__korvilSalvarChaves(achados); return; }
-        var cards=document.querySelectorAll('#kaiApiList .kai-api-card');
-        var mexeu=false;
-        ORDEM.forEach(function(id,i){
-         var card=cards[i]; if(!card)return;
-         if(achados.apis[id]){
-          var inp=card.querySelector('input[data-f="key"]');
-          if(inp){ inp.value=achados.apis[id];
-            inp.dispatchEvent(new Event('input',{bubbles:true})); mexeu=true; }
-         }
-         if(id==='custom'){
-          if(achados.endpoint){ var e=card.querySelector('input[data-f="endpoint"]');
-            if(e){ e.value=achados.endpoint; e.dispatchEvent(new Event('input',{bubbles:true})); mexeu=true; } }
-          if(achados.model){ var mo=card.querySelector('input[data-f="model"]');
-            if(mo){ mo.value=achados.model; mo.dispatchEvent(new Event('input',{bubbles:true})); mexeu=true; } }
-         }
-        });
-        if(!mexeu){
-         try{
-          var cfg=JSON.parse(localStorage.getItem('korvil-kai-api')||'null')||{active:true,apis:{}};
-          cfg.apis=cfg.apis||{}; cfg.active=true;
-          ORDEM.forEach(function(id){
-           cfg.apis[id]=cfg.apis[id]||{on:false,key:'',endpoint:'',model:''};
-           if(achados.apis[id]){ cfg.apis[id].key=achados.apis[id]; cfg.apis[id].on=true; }
-          });
-          if(achados.endpoint)cfg.apis.custom.endpoint=achados.endpoint;
-          if(achados.model)cfg.apis.custom.model=achados.model;
-          localStorage.setItem('korvil-kai-api',JSON.stringify(cfg));
-         }catch(err){}
+               function salvar(achados){
+         if(window.__korvilSalvarChaves) window.__korvilSalvarChaves(achados);
         }
-        var todas=document.getElementById('kaiAllOn');
-        if(todas)todas.click();
-       }
-       function pedirChaves(){
+function pedirChaves(){
         if(aguardando)return; aguardando=true;
         msgKai('Envie todas as chaves de uma vez aqui no chat, Criador, uma por linha assim:<br>'
          +'GROQ = sua chave<br>OPENAI = sua chave<br>GEMINI = sua chave<br>'
