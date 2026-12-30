@@ -1,0 +1,12 @@
+{
+  "funcao": "fila-offline",
+  "categoria": "sincronizacao",
+  "dona": "S.O.K",
+  "entrada": {
+    "type": "string"
+  },
+  "saida": {
+    "ok": "boolean",
+    "resultado": "string"
+  }
+}

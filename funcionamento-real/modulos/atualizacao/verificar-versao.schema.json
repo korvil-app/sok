@@ -1,0 +1,12 @@
+{
+  "funcao": "verificar-versao",
+  "categoria": "atualizacao",
+  "dona": "S.O.K",
+  "entrada": {
+    "type": "string"
+  },
+  "saida": {
+    "ok": "boolean",
+    "resultado": "string"
+  }
+}

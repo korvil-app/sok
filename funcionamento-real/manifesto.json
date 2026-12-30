@@ -1,0 +1,83 @@
+{
+  "ia": "S.O.K",
+  "repo": "korvil-app/sok",
+  "funcao": "sistema operacional, controle e sincronizacao",
+  "versao": "2026-12-30.1",
+  "ativacao": "automatica ao abrir",
+  "pecas": [
+    {
+      "nome": "Workbox",
+      "url": "https://github.com/GoogleChrome/workbox",
+      "licenca": "MIT",
+      "uso": "PWA offline"
+    },
+    {
+      "nome": "Capacitor",
+      "url": "https://github.com/ionic-team/capacitor",
+      "licenca": "MIT",
+      "uso": "APK"
+    },
+    {
+      "nome": "Tauri",
+      "url": "https://github.com/tauri-apps/tauri",
+      "licenca": "MIT/Apache-2.0",
+      "uso": "PC leve"
+    },
+    {
+      "nome": "Syft",
+      "url": "https://github.com/anchore/syft",
+      "licenca": "Apache-2.0",
+      "uso": "SBOM"
+    },
+    {
+      "nome": "ripgrep",
+      "url": "https://github.com/BurntSushi/ripgrep",
+      "licenca": "MIT/Unlicense",
+      "uso": "busca repos"
+    },
+    {
+      "nome": "dependency-cruiser",
+      "url": "https://github.com/sverweij/dependency-cruiser",
+      "licenca": "MIT",
+      "uso": "grafo imports"
+    }
+  ],
+  "categorias": {
+    "controle": [
+      "ligar-tudo",
+      "estado-ias",
+      "permissoes",
+      "pausar-cancelar",
+      "registro-acoes"
+    ],
+    "sincronizacao": [
+      "fila-offline",
+      "sincronizar-metadados",
+      "resolver-conflito",
+      "backup-completo",
+      "restaurar-backup"
+    ],
+    "atualizacao": [
+      "verificar-versao",
+      "baixar-atualizacao",
+      "provar-hash",
+      "atualizar-por-cima",
+      "voltar-versao"
+    ],
+    "analise-sistema": [
+      "mapa-repositorios",
+      "mapa-arquivos",
+      "grafo-funcoes",
+      "inventario-licencas",
+      "buscar-em-tudo"
+    ]
+  },
+  "regras": [
+    "um dono por funcao",
+    "sem apagar antigo",
+    "sem segredos",
+    "licenca respeitada",
+    "compactacao sem perda com hash",
+    "buscador confere licenca antes"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "funcao": "inventario-licencas",
+  "categoria": "analise-sistema",
+  "dona": "S.O.K",
+  "entrada": {
+    "type": "string"
+  },
+  "saida": {
+    "ok": "boolean",
+    "resultado": "string"
+  }
+}
