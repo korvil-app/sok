@@ -1,0 +1,22 @@
+{
+  "ia": "S.O.K",
+  "fala": "Sok",
+  "repo": "korvil-app/sok",
+  "funcao": "sistema operacional, controla tudo",
+  "faz": "controlar, organizar, distribuir",
+  "pagina": "https://korvil-app.github.io/sok/funcionamento-real/fluxo-pesos/",
+  "papelNoFluxo": "sistema operacional: controla e distribui o fluxo",
+  "sequencia": [
+    "alfa guarda e lembra",
+    "kai entende, decide e comanda",
+    "kbd monta logica e codigo",
+    "kor ve camera, tela e imagem",
+    "konversa fala, ouve e traduz",
+    "forja constroi e instala",
+    "omega executa e conclui",
+    "ktp treina todas",
+    "alfa aprende e atualiza os pesos"
+  ],
+  "todasAoMesmoTempo": true,
+  "combinacoesPossiveisPorIdeia": 65536
+}
