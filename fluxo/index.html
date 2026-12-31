@@ -94,17 +94,25 @@ const DONAS=[
 ];
 const $=id=>document.getElementById(id);
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-function passo(etapa,quem){
+function evolucao(dona){
+ // evolucao leve gravada neste aparelho, sem pesar: contador compacto por IA
+ const k='korvil-evolucao-'+dona;let n=0;
+ try{n=parseInt(localStorage.getItem(k)||'0',10)||0;}catch(e){}
+ return n;
+}
+function passo(etapa,quem,dona){
  const nomes=["ouviu","chamou a dona","executando","pronto"];
  $('passos').style.display='block';
- $('passos').innerHTML=nomes.map((n,i)=>'<span class="'+(i<=etapa?'ok':'')+'">'+(i<=etapa?'✓ ':'○ ')+n+'</span>').join(' → ')+' — <b>'+quem+'</b>';
+ let extra='';
+ if(dona)extra=' · evolução da '+dona+': '+evolucao(dona)+' passo(s) registrado(s) neste aparelho · arquivo leve, sem travar';
+ $('passos').innerHTML=nomes.map((n,i)=>'<span class="'+(i<=etapa?'ok':'')+'">'+(i<=etapa?'✓ ':'○ ')+n+'</span>').join(' → ')+' — <b>'+quem+'</b>'+extra;
 }
 function abrirDona(d){
  $('exec').style.display='flex';
  $('prevTitulo').textContent='Executando: '+d[0];
- passo(2,d[0]);
+ passo(2,d[0],d[0]);
  const prev=$('prev');
- prev.onload=()=>passo(3,d[0]+' (página dela aberta à direita)');
+ prev.onload=()=>{try{localStorage.setItem('korvil-evolucao-'+d[0],String(evolucao(d[0])+1));}catch(e){}passo(3,d[0]+' (página dela aberta à direita)',d[0]);};
  prev.src=d[1];
  $('exec').scrollIntoView({behavior:'smooth'});
 }
