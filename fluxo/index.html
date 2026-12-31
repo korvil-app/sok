@@ -1,45 +1,142 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
 <title>KORVIL</title><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Arial,sans-serif;font-weight:700;overflow:hidden}
 .borda{position:fixed;background:#00cfff;box-shadow:0 0 14px #00cfff;z-index:50;pointer-events:none}
 .bt{top:0;left:0;right:0;height:3px}.be{left:0;top:0;bottom:0;width:3px}.bd{right:0;top:0;bottom:0;width:3px}.bb{bottom:0;left:0;right:0;height:3px}
 #cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;background:#000}
-#centro{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
-h1{color:#00cfff;letter-spacing:3px;text-shadow:0 0 18px #7b2ff7}
-button{display:block;width:min(92vw,380px);margin:12px auto;padding:16px;background:#00121c;color:#fff;border:2px solid #00cfff;border-radius:14px;font-size:17px;font-weight:700;box-shadow:0 0 14px #00cfff}
-#estado{color:#00e5a0;min-height:22px}
-#dica{font-size:14px;opacity:.9;line-height:1.5}
+#centro{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;overflow:auto}
+h1{color:#00cfff;letter-spacing:3px;text-shadow:0 0 18px #7b2ff7;margin:6px}
+button{display:block;width:min(92vw,380px);margin:10px auto;padding:15px;background:rgba(0,18,28,.9);color:#fff;border:2px solid #00cfff;border-radius:14px;font-size:16px;font-weight:700;box-shadow:0 0 14px #00cfff}
+#estado{color:#00e5a0;min-height:22px;font-size:14px}
+#dica{font-size:13px;opacity:.9;line-height:1.5}
+#ver{font-size:11px;opacity:.6}
+#bolaKai{position:fixed;left:16px;bottom:20px;width:60px;height:60px;border-radius:50%;z-index:70;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#7b2ff7,#12002b 70%);border:3px solid #00cfff;box-shadow:0 0 22px #00cfff;font-size:13px;cursor:pointer;user-select:none}
+#chat{position:fixed;left:10px;right:10px;bottom:-82vh;height:64vh;z-index:65;background:rgba(3,10,22,.97);border:2px solid #00cfff;border-radius:20px;box-shadow:0 0 24px #00cfff;display:flex;flex-direction:column;overflow:hidden;transition:bottom .3s}
+#chat.aberto{bottom:10px}
+#chat header{padding:10px;text-align:center;border-bottom:1px solid #00cfff}
+#msgs{flex:1;overflow:auto;padding:10px}.m{margin:7px 0;padding:9px;border-radius:13px;max-width:88%;white-space:pre-wrap;font-size:14px}
+.eu{background:#123a5c;margin-left:auto}.kai{background:#160b33;border:1px solid #7b2ff7}
+#chat footer{display:flex;gap:8px;padding:9px;border-top:1px solid #00cfff}
+#txt{flex:1;background:#00121c;color:#fff;border:1px solid #00cfff;border-radius:11px;padding:11px;min-width:0}
+#env{width:auto;margin:0;padding:11px 16px;background:#7b2ff7}
 </style></head><body>
 <video id="cam" autoplay playsinline muted></video>
 <div class="borda bt"></div><div class="borda be"></div><div class="borda bd"></div><div class="borda bb"></div>
 <main id="centro"><div>
 <h1>KORVIL</h1>
 <p id="estado"></p>
-<button id="bCam">📷 Ativar sincronização da câmera</button>
+<button id="bTudo">⚡ Ativar tudo por dentro</button>
+<button id="bCam">📷 Câmera sincronizada</button>
 <button id="bTec">⌨ Teclado holográfico</button>
-<p id="dica">Segurar direto na tela e arrastar um pouquinho:<br>para a <b>direita</b> abre a câmera sincronizada<br>para a <b>esquerda</b> liga o teclado</p>
+<button id="bFunc">Permissões nativas / funções</button>
+<p id="dica">Segurar na tela e arrastar um pouquinho:<br>para a <b>direita</b> abre a câmera sincronizada<br>para a <b>esquerda</b> liga o teclado<br>Tocar na câmera volta.</p>
+<p id="ver">conteúdo 227 — entra por dentro da casca instalada</p>
 </div></main>
+<div id="bolaKai">K-A.I</div>
+<section id="chat"><header><b>Kai</b><br><small>cole suas chaves (Groq/OpenAI/Gemini), uma por linha — ficam só neste aparelho, para sempre</small></header>
+<div id="msgs"></div>
+<footer><input id="txt" placeholder="Fala com o Kai…"><button id="env">➤</button></footer></section>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const TEC="https://korvil-app.github.io/sistemak/tecnologia/acessibilidade/teclado-holografico/v7/";
+const ponte=()=>window.Korvil||null;
 function estado(t){$("estado").textContent=t}
-if(localStorage.getItem("korvil-camera-sincronizada")==="1")estado("● Câmera sincronizada");
-async function abreCamera(){
+let stream=null,wake=null;
+async function seguraTela(){try{if(navigator.wakeLock)wake=await navigator.wakeLock.request("screen")}catch(_){}}
+async function abreCamera(mic){
  estado("Câmera — sincronizando…");
  try{
-  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
-  $("cam").srcObject=s;$("cam").style.display="block";$("centro").style.display="none";
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:!!mic});
+  $("cam").srcObject=stream;$("cam").style.display="block";$("centro").style.display="none";
   localStorage.setItem("korvil-camera-sincronizada","1");
- }catch(e){estado("Câmera — falta aceitar a permissão da câmera");}
+  seguraTela();
+  estado("● Câmera sincronizada");
+  return true;
+ }catch(e){
+  estado("Câmera — falta aceitar a permissão. Toca em Permissões nativas e aceita câmera/microfone.");
+  return false;
+ }
 }
-$("bCam").onclick=abreCamera;
-$("bTec").onclick=()=>location.href=TEC;
+function fechaCamera(){
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+ $("cam").style.display="none";$("centro").style.display="grid";
+}
+$("cam").onclick=fechaCamera;
+$("bCam").onclick=()=>abreCamera(false);
+$("bTec").onclick=()=>{const p=ponte();if(p&&p.abrirTeclado)p.abrirTeclado();else location.href=TEC};
+$("bFunc").onclick=()=>{const p=ponte();if(p&&p.abrirFuncoes)p.abrirFuncoes();else estado("Permissões nativas só dentro da casca instalada")};
+$("bTudo").onclick=async()=>{
+ estado("Ativando por dentro — aceita cada pedido que aparecer…");
+ const camOk=await abreCamera(true);
+ if(camOk)fechaCamera();
+ try{if(window.Notification&&Notification.permission==="default")await Notification.requestPermission()}catch(_){}
+ try{if(navigator.geolocation)navigator.geolocation.getCurrentPosition(()=>{},()=>{},{timeout:4000})}catch(_){}
+ seguraTela();
+ const p=ponte();
+ if(p&&p.abrirFuncoes){estado("Agora as nativas: aceita flutuar, acessibilidade e bateria na tela do Android");setTimeout(()=>p.abrirFuncoes(),600)}
+ else estado(camOk?"● Câmera e microfone sincronizados":"Falta aceitar a permissão da câmera/microfone");
+};
+/* câmera sincronizada volta sozinha: ao abrir, ao voltar e ao desbloquear */
+if(localStorage.getItem("korvil-camera-sincronizada")==="1"){
+ estado("● Câmera sincronizada — tocando em Câmera ela abre");
+}
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible"){
+  seguraTela();
+  if(stream&&stream.getVideoTracks().every(t=>t.readyState==="ended"))abreCamera(false);
+ }
+});
+/* gestos: direita = câmera, esquerda = teclado */
 let gx=0,gt=0,gseg=false;
 addEventListener("touchstart",e=>{gx=e.touches[0].clientX;gt=Date.now();gseg=false},{passive:true});
 addEventListener("touchmove",e=>{const dx=e.touches[0].clientX-gx;
  if(Date.now()-gt>180)gseg=true;
- if(gseg&&dx>60){gseg=false;gx=e.touches[0].clientX;abreCamera()}
- else if(gseg&&dx<-60){gseg=false;gx=e.touches[0].clientX;location.href=TEC}},{passive:true});
+ if(gseg&&dx>60){gseg=false;gx=e.touches[0].clientX;abreCamera(false)}
+ else if(gseg&&dx<-60){gseg=false;gx=e.touches[0].clientX;$("bTec").click()}},{passive:true});
+/* Kai: chaves para sempre no aparelho + chat sem travar */
+function chave(n){try{const p=ponte();return p?p.lerChave(n):localStorage.getItem("k_"+n)||""}catch(_){return""}}
+function salva(n,v){try{const p=ponte();if(p)p.salvarChave(n,v);localStorage.setItem("k_"+n,v)}catch(_){}}
+function detecta(t){const achou=[];
+ t.split(/\n/).forEach(l=>{l=l.trim();let m;
+  if(m=l.match(/^(groq|openai|gemini)\s*[:=]\s*(\S+)$/i)){salva(m[1].toLowerCase(),m[2]);achou.push(m[1].toLowerCase())}
+  else if(/^gsk_/.test(l)){salva("groq",l);achou.push("groq")}
+  else if(/^AIza/.test(l)){salva("gemini",l);achou.push("gemini")}
+  else if(/^sk-/.test(l)){salva("openai",l);achou.push("openai")}});
+ return achou}
+function add(t,c){const d=document.createElement("div");d.className="m "+c;d.textContent=t;$("msgs").appendChild(d);$("msgs").scrollTop=1e9;return d}
+async function chama(url,opt){
+ const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),25000);
+ try{const r=await fetch(url,Object.assign({},opt,{signal:ctl.signal}));return await r.json()}
+ finally{clearTimeout(to)}
+}
+async function responde(q){
+ const tentativas=[];
+ const g=chave("groq"),o=chave("openai"),ge=chave("gemini");
+ if(g)tentativas.push(async()=>{const j=await chama("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+g},body:JSON.stringify({model:"llama-3.3-70b-versatile",messages:[{role:"system",content:"Você é o Kai, IA geral do KORVIL. Responda em pt-BR, curto e direto."},{role:"user",content:q}]})});return j.choices&&j.choices[0]&&j.choices[0].message.content});
+ if(o)tentativas.push(async()=>{const j=await chama("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+o},body:JSON.stringify({model:"gpt-4o-mini",messages:[{role:"user",content:q}]})});return j.choices&&j.choices[0]&&j.choices[0].message.content});
+ if(ge)tentativas.push(async()=>{const j=await chama("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+ge,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:q}]}]})});return j.candidates&&j.candidates[0]&&j.candidates[0].content.parts[0].text});
+ if(!tentativas.length)return "Sem chave ativada ainda, Criador. Cola aqui sua chave Groq, OpenAI ou Gemini que eu guardo só neste aparelho, para sempre, e já respondo.";
+ for(const t of tentativas){try{const r=await t();if(r)return r}catch(_){}}
+ return "As APIs não responderam agora, Criador. Tenta de novo daqui a pouco — suas chaves continuam guardadas.";
+}
+let enviando=false;
+async function enviar(){
+ if(enviando)return;
+ const t=$("txt").value.trim();if(!t)return;$("txt").value="";
+ const achou=detecta(t);
+ if(achou.length&&t.split(/\n/).every(l=>/^(groq|openai|gemini)\s*[:=]|^(gsk_|AIza|sk-)/i.test(l.trim()))){
+  add("🔑 Chave(s) ativada(s): "+achou.join(", ")+" — guardada(s) só neste aparelho, para sempre.","kai");return}
+ add(t,"eu");enviando=true;
+ const espera=add("Kai pensando…","kai");
+ try{espera.textContent=await responde(t)}catch(e){espera.textContent="Não consegui responder agora."}
+ enviando=false;$("msgs").scrollTop=1e9;
+}
+$("env").onclick=enviar;
+$("txt").onkeydown=e=>{if(e.key==="Enter")enviar()};
+$("bolaKai").onclick=()=>$("chat").classList.toggle("aberto");
+add("Kai aqui, Criador. Cola suas chaves ou já pergunta.","kai");
 </script></body></html>
