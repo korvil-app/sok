@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S.O.K. — Modelos, ferramentas e agente</title><style>*{box-sizing:border-box}body{margin:0;background:#050510;color:#eef;font-family:system-ui,Arial,sans-serif;padding:16px;max-width:860px;margin:auto}
+h1{font-size:22px}h2{font-size:17px;margin-top:26px}.card{background:#101024;border:1px solid #7c4dff;border-radius:16px;padding:14px;margin:10px 0}
+button{background:#7c4dff;color:#000;border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;margin:4px}
+button.sec{background:#1c1c38;color:#eef;border:1px solid #7c4dff}input,textarea,select{width:100%;background:#0a0a1c;color:#eef;border:1px solid #444;border-radius:10px;padding:10px;margin:5px 0}
+small{color:#aab}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tabs button{opacity:.55}.tabs button.on{opacity:1}
+details{background:#101024;border:1px solid #333;border-radius:14px;padding:12px;margin:8px 0}summary{cursor:pointer;font-weight:700}
+.switch{float:right}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#7c4dff;color:#000;padding:10px 18px;border-radius:99px;font-weight:700;display:none}
+img.logo{width:54px;height:54px;object-fit:contain;vertical-align:middle}video,canvas,img.prev{max-width:100%;border-radius:14px;background:#000}
+.orb{width:150px;height:150px;border-radius:50%;margin:20px auto;background:radial-gradient(circle at 35% 35%,#fff,#7c4dff 45%,#000);animation:p 2s infinite alternate}
+@keyframes p{from{transform:scale(.94)}to{transform:scale(1.05)}}.bar{height:14px;background:#222;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#7c4dff}
+a{color:#7c4dff}</style></head><body>
+<img class="logo" src="../icon.svg" onerror="this.remove()" alt=""> <b>S.O.K. — Modelos, ferramentas e agente</b>
+<p><small>Funcionamento recriado de forma original para o KORVIL, grátis e no navegador, sem chave paga. Limites reais no README desta pasta.</small></p>
+<h2>Modelos por função</h2><label>Modelo padrão <select id="padrao"><option>Mais recente</option><option>Cérebro Forte</option><option>Olho Multimodal</option><option>Ouvido e Voz Omni</option><option>Rápido do Dia a Dia</option><option>Leve Econômico</option></select></label>
+<details><summary>Cérebro Forte</summary><p>raciocínio complexo, matemática, código e tarefas longas com ferramentas</p><small>Contexto 1,000,000 · Geração 131,072 · texto</small></details><details><summary>Olho Multimodal</summary><p>imagem de alta precisão, OCR, documentos e gráficos</p><small>Contexto 1,000,000 · Geração 131,072 · texto/imagem/vídeo</small></details><details><summary>Ouvido e Voz Omni</summary><p>áudio e audiovisual longos, diálogo e resumo ilustrado</p><small>Contexto 1,000,000 · Geração 131,072 · texto/imagem/vídeo/áudio</small></details><details><summary>Rápido do Dia a Dia</summary><p>conversa, escrita, web e artefatos com ferramentas</p><small>Contexto 1,000,000 · Geração 65,536 · texto/imagem/vídeo</small></details><details><summary>Leve Econômico</summary><p>tarefas simples gastando pouco</p><small>Contexto 262,144 · Geração 65,536 · texto/imagem/vídeo/áudio</small></details>
+<h2>Ferramentas (liga/desliga)</h2><label><input type="checkbox" id="avancado" style="width:auto"> Avançado</label><div id="ferr"></div>
+<h2>Modo agente</h2><div class="row"><button onclick="modo('Padrão')">Padrão</button><button class="sec" onclick="modo('Avançado')">Avançado</button></div>
+<input id="projeto" placeholder="Projeto (novo ou existente)"><input id="plugin" placeholder="Plugin"><input id="skill" placeholder="Skill">
+<button onclick="saveAgente()">Salvar tarefa do agente</button><div id="agenteOut"></div>
+<h2>Configurações</h2><div class="card">
+<a href="https://korvil-app.github.io/konversa/funcionamento-recriado-v1/">Som e vozes (K-ONVERSA)</a><br>
+<a href="https://korvil-app.github.io/alfa/funcionamento-recriado-v1/">Personalização e memória (Alfa)</a><br>
+<a href="https://korvil-app.github.io/kafortunado/funcionamento-recriado-v1/">Planos, uso e cobrança (K-AFORTUNADO)</a><br>
+<a href="https://korvil-app.github.io/sistemak/funcionamento-recriado-v1/">Conta, tema, idioma, permissões (SISTEMA K)</a><br>
+<a href="https://korvil-app.github.io/konversa/funcionamento-recriado-v1/">Comunidade (K-ONVERSA)</a></div>
+<h2>Sobre</h2><details><summary>Contrato, uso e privacidade (resumo original KORVIL)</summary>
+<p>Uso privado do dono e de quem ele liberar. A IA pode errar: confira informação importante. Pesquisa mostra fontes. Nada do interno do dono vai para cliente. Conteúdo do dono continua do dono; treinar com ele só com autorização, com opção de não participar. Planos, franquia e renovação ficam no K-AFORTUNADO. Versões anteriores ficam guardadas, sem apagar.</p></details><div class="toast" id="toast"></div>
+<script>const $=id=>document.getElementById(id);function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+const FERR=[["Extração da página web", "acessar link e resumir o conteúdo", "S.O.K."], ["Pesquisa por imagens", "imagens por palavra-chave com fonte", "K-O.R"], ["Pesquisa na web", "informação recente com fontes na resposta", "S.O.K."], ["Geração de imagens", "criar imagem da descrição", "K-EDITOR"], ["Interpretador de código", "executar código, cálculos e gráficos", "S.O.K."], ["Recuperar memórias históricas", "buscar em conversas anteriores", "Alfa"], ["Edição de imagens", "mudar imagem existente", "K-EDITOR"], ["Atualizar memória", "guardar preferências e fatos", "Alfa"], ["Ampliação local da imagem", "zoom de detalhe em alta resolução", "K-O.R"]];
+$('padrao').value=store.get('korvil-modelo-padrao','Mais recente');
+$('padrao').onchange=e=>{store.set('korvil-modelo-padrao',e.target.value);toast('Modelo padrão atualizado')};
+function renderFerr(){const on=store.get('korvil-ferramentas',{});$('ferr').style.display=$('avancado').checked?'block':'none';$('ferr').innerHTML='';
+ FERR.forEach(f=>{const d=document.createElement('div');d.className='card';
+ d.innerHTML=`<b>${f[0]}</b> <small>dona: ${f[2]}</small><br><small>${f[1]}</small><input class="switch" type="checkbox" style="width:auto" ${on[f[0]]?'checked':''}>`;
+ d.querySelector('input').onchange=e=>{on[f[0]]=e.target.checked;store.set('korvil-ferramentas',on);toast(f[0]+(e.target.checked?' ligada':' desligada'))};
+ $('ferr').appendChild(d)})}
+$('avancado').checked=store.get('korvil-avancado',false);$('avancado').onchange=e=>{store.set('korvil-avancado',e.target.checked);renderFerr()};renderFerr();
+let modoAtual=store.get('korvil-agente-modo','Padrão');function modo(m){modoAtual=m;store.set('korvil-agente-modo',m);toast('Agente: '+m)}
+function saveAgente(){const t={modo:modoAtual,projeto:$('projeto').value,plugin:$('plugin').value,skill:$('skill').value,data:new Date().toISOString()};
+ const l=store.get('korvil-agente-tarefas',[]);l.unshift(t);store.set('korvil-agente-tarefas',l);
+ $('agenteOut').innerHTML='<div class="card">Tarefa salva: '+t.modo+' · projeto '+(t.projeto||'—')+' · plugin '+(t.plugin||'—')+' · skill '+(t.skill||'—')+'</div>'}</script></body></html>
