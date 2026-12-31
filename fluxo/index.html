@@ -1,235 +1,57 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
 <title>KORVIL</title><style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Arial,sans-serif;font-weight:700;overflow:hidden}
-.borda{position:fixed;background:#00cfff;box-shadow:0 0 14px #00cfff;z-index:50;pointer-events:none}
-.bt{top:0;left:0;right:0;height:3px}.be{left:0;top:0;bottom:0;width:3px}.bd{right:0;top:0;bottom:0;width:3px}.bb{bottom:0;left:0;right:0;height:3px}
-#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;background:#000}
-#centro{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;overflow:auto}
-h1{color:#00cfff;letter-spacing:3px;text-shadow:0 0 18px #7b2ff7;margin:6px}
-button{display:block;width:min(92vw,380px);margin:10px auto;padding:15px;background:rgba(0,18,28,.9);color:#fff;border:2px solid #00cfff;border-radius:14px;font-size:16px;font-weight:700;box-shadow:0 0 14px #00cfff}
-#estado{color:#00e5a0;min-height:22px;font-size:14px}
-#dica{font-size:13px;opacity:.9;line-height:1.5}
-#ver{font-size:11px;opacity:.6}
-#lista{width:min(92vw,380px);margin:10px auto;text-align:left;font-size:14px;line-height:1.9;background:rgba(0,18,28,.9);border:1px solid #00cfff;border-radius:14px;padding:10px 14px}
-#aviso{display:none;width:min(92vw,380px);margin:10px auto;padding:12px;background:#160b33;border:2px solid #7b2ff7;border-radius:14px;font-size:14px;line-height:1.5}
-#bNativa{display:none}
-#bolaKai{position:fixed;left:16px;bottom:20px;width:60px;height:60px;border-radius:50%;z-index:70;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#7b2ff7,#12002b 70%);border:3px solid #00cfff;box-shadow:0 0 22px #00cfff;font-size:13px;cursor:pointer;user-select:none}
-#chat{position:fixed;left:10px;right:10px;bottom:-82vh;height:64vh;z-index:65;background:rgba(3,10,22,.97);border:2px solid #00cfff;border-radius:20px;box-shadow:0 0 24px #00cfff;display:flex;flex-direction:column;overflow:hidden;transition:bottom .3s}
-#chat{display:none}#chat.aberto{display:flex;bottom:10px}
-#chat header{padding:10px;text-align:center;border-bottom:1px solid #00cfff}
-#msgs{flex:1;overflow:auto;padding:10px}.m{margin:7px 0;padding:9px;border-radius:13px;max-width:88%;white-space:pre-wrap;font-size:14px}
-.eu{background:#123a5c;margin-left:auto}.kai{background:#160b33;border:1px solid #7b2ff7}
-#chat footer{display:flex;gap:8px;padding:9px;border-top:1px solid #00cfff}
-#txt{flex:1;background:#00121c;color:#fff;border:1px solid #00cfff;border-radius:11px;padding:11px;min-width:0}
+body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;font-weight:700;text-align:center;padding:28px 16px 110px}
+h1{color:#00cfff;letter-spacing:3px;margin:8px}
+p{font-size:14px;line-height:1.5}
+button{display:block;width:min(92vw,380px);margin:12px auto;padding:16px;background:#00121c;color:#fff;border:2px solid #00cfff;border-radius:14px;font-size:17px;font-weight:700}
+#sair{border-color:#7b2ff7}
+#area{display:none;width:min(92vw,380px);margin:14px auto;text-align:left;font-size:15px;line-height:1.7;background:#00121c;border:1px solid #00cfff;border-radius:14px;padding:12px 16px}
+#ver{font-size:12px;opacity:.7}
+video{width:min(92vw,380px);border-radius:14px;transform:scaleX(-1)}
+a{color:#00cfff}
+#bolaKai{position:fixed;right:16px;bottom:20px;width:60px;height:60px;border-radius:50%;z-index:70;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#7b2ff7,#12002b 70%);border:3px solid #00cfff;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+#chat{display:none;position:fixed;right:12px;bottom:92px;width:min(92vw,340px);height:min(60vh,440px);z-index:71;background:#050010;border:2px solid #00cfff;border-radius:16px;flex-direction:column;overflow:hidden;text-align:left}
+#chatTopo{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#00121c;color:#00cfff}
+#fecharChat{width:auto;margin:0;padding:4px 12px;font-size:18px;border-radius:10px}
+#msgs{flex:1;overflow:auto;padding:10px;font-size:14px;line-height:1.5}
+#linha{display:flex;gap:6px;padding:8px}
+#txt{flex:1;padding:11px;border-radius:10px;border:1px solid #00cfff;background:#000;color:#fff;font-size:15px}
 #env{width:auto;margin:0;padding:11px 16px;background:#7b2ff7}
 </style></head><body>
-<video id="cam" autoplay playsinline muted></video>
-<div class="borda bt"></div><div class="borda be"></div><div class="borda bd"></div><div class="borda bb"></div>
-<main id="centro"><div>
 <h1>KORVIL</h1>
-<p id="estado">● KORVIL ligado — menu fica na tela até você fechar</p>
-<div id="lista">Conferindo o que já está ativo…</div>
-<div id="aviso"></div>
-<button id="bNativa">Continuar — abrir tela do Android</button>
-<button id="bTudo">⚡ Ativar tudo por dentro</button>
-<button id="bCam">📷 Câmera sincronizada</button>
-<button id="bTec">⌨ Teclado holográfico — ativar chavinha</button>
-<button id="bFunc">Permissões nativas / funções</button>
-<button id="bFechar">✕ Fechar menu / sair</button>
-<p id="dica">Segurar na tela e arrastar um pouquinho:<br>para a <b>direita</b> abre a câmera sincronizada<br>para a <b>esquerda</b> liga o teclado<br>Tocar na câmera volta.</p>
-<p id="ver">conteúdo 231 — destravado, menu fecha fácil — entra por dentro da casca instalada</p>
-</div></main>
-<div id="bolaKai">K-A.I</div>
-<section id="chat"><header><b>Kai</b><br><small>cole suas chaves (Groq/OpenAI/Gemini), uma por linha — ficam só neste aparelho, para sempre</small></header>
-<div id="msgs"></div>
-<footer><input id="txt" placeholder="Fala com o Kai…"><button id="env">➤</button></footer></section>
+<p>Destravado. Chat do Kai fechado.<br>Só acontece o que você tocar.</p>
+<button id="bTudo">Ativar tudo</button>
+<button id="bCam">Câmera</button>
+<button id="bTec">Teclado</button>
+<button id="bKai">Kai</button>
+<button id="sair">Sair</button>
+<div id="area"></div>
+<p id="ver">conteúdo 232 — chat do Kai fechado ao abrir, sem menu nem câmera sozinhos</p>
+<div id="bolaKai">KAI</div>
+<div id="chat"><div id="chatTopo"><span>Kai</span><button id="fecharChat">✕</button></div>
+<div id="msgs">Oi, Criador. Cole suas chaves de API aqui para ativar. Feche no ✕ ou na bolinha quando quiser.</div>
+<div id="linha"><input id="txt" placeholder="Fala com o Kai"><button id="env">Enviar</button></div></div>
 <script>
-"use strict";
-const $=id=>document.getElementById(id);
-const TEC="https://korvil-app.github.io/sistemak/tecnologia/acessibilidade/teclado-holografico/v7/";
-const ponte=()=>window.Korvil||null;
-function estado(t){$("estado").textContent=t}
-let stream=null,wake=null;
-async function seguraTela(){try{if(navigator.wakeLock)wake=await navigator.wakeLock.request("screen")}catch(_){}}
-async function abreCamera(mic){
- estado("Câmera — sincronizando…");
- try{
-  if(stream)stream.getTracks().forEach(t=>t.stop());
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:!!mic});
-  $("cam").srcObject=stream;$("cam").style.display="block";$("centro").style.display="none";
-  localStorage.setItem("korvil-camera-sincronizada","1");
-  seguraTela();
-  estado("● Câmera sincronizada");
-  return true;
- }catch(e){
-  estado("Câmera — falta aceitar a permissão. Toca em Permissões nativas e aceita câmera/microfone.");
-  return false;
- }
-}
-function fechaCamera(){
- if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
- $("cam").style.display="none";$("centro").style.display="grid";
-}
-$("cam").onclick=fechaCamera;
-$("bCam").onclick=()=>abreCamera(false);
-$("bTec").onclick=()=>{const p=ponte();
- avisa("Vai abrir a tela do teclado: toca em Abrir Acessibilidade nativa e liga a chavinha KORVIL — Teclado holográfico. Só aceitar, sem procurar nada. Não vira teclado padrão e funciona na tela de bloqueio do jeito configurado. Depois volta pra cá.");
- estados.teclado="pedindo";pinta();
- localStorage.setItem("korvil-teclado-pendente","1");
- setTimeout(()=>{if(p&&p.abrirTeclado)p.abrirTeclado();else location.href=TEC},900)};
-$("bFunc").onclick=()=>{const p=ponte();if(p&&p.abrirFuncoes){avisa("Vai abrir a tela do Android (flutuar, acessibilidade, bateria). Aceita lá e volta — o menu continua aqui.");$("bNativa").style.display="block"}else estado("Permissões nativas só dentro da casca instalada")};
-/* estado real de cada coisa, sempre visível — nada de tela vazia */
-const itens={camera:"Câmera",microfone:"Microfone",notificacoes:"Notificações",localizacao:"Localização",nativas:"Flutuar / bateria (Android)",teclado:"Teclado holográfico (chavinha, tela de bloqueio)",kai:"Bolinha do Kai"};
-const estados={};
-function pinta(){
- $("lista").innerHTML=Object.keys(itens).map(k=>{
-  const e=estados[k]||"falta";
-  const ic=e==="ativo"?"✅ ATIVO":e==="pedindo"?"⏳ pedindo…":e==="recusado"?"❌ recusado":"○ falta ativar";
-  return itens[k]+": <b>"+ic+"</b>"}).join("<br>");
-}
-async function confere(){
- estados.kai="ativo";
- try{
-  for(const [nome,chave] of [["camera","camera"],["microfone","microphone"],["localizacao","geolocation"]]){
-   const r=await navigator.permissions.query({name:chave});
-   estados[nome]=r.state==="granted"?"ativo":r.state==="denied"?"recusado":"falta";
-   r.onchange=()=>{estados[nome]=r.state==="granted"?"ativo":r.state==="denied"?"recusado":"falta";pinta()};
-  }
- }catch(_){}
- if(window.Notification)estados.notificacoes=Notification.permission==="granted"?"ativo":Notification.permission==="denied"?"recusado":"falta";
- if(localStorage.getItem("korvil-nativas-ok")==="1")estados.nativas="ativo";
- if(localStorage.getItem("korvil-teclado-ok")==="1")estados.teclado="ativo";
- pinta();
-}
-function avisa(t){const a=$("aviso");a.style.display="block";a.textContent=t}
-let ativando=false;
-$("bTudo").onclick=async()=>{
- if(ativando)return;ativando=true;
- await confere();
- const jaAtivo=Object.values(estados).filter(e=>e==="ativo").length;
- estado("Ativando tudo num toque só — o que já estava aceito não pede de novo");
- if(estados.camera!=="ativo"||estados.microfone!=="ativo"){
-  estados.camera="pedindo";estados.microfone="pedindo";pinta();
-  avisa("Vai aparecer o pedido de câmera e microfone do Android. É só aceitar — você volta pra cá e o menu continua na tela.");
-  const ok=await abreCamera(true);
-  if(ok){fechaCamera();estados.camera="ativo";estados.microfone="ativo"}
-  else{estados.camera="recusado";estados.microfone="recusado"}
-  pinta();
- }
- if(window.Notification&&Notification.permission==="default"){
-  estados.notificacoes="pedindo";pinta();
-  avisa("Vai aparecer o pedido de notificações. É só aceitar.");
-  try{await Notification.requestPermission()}catch(_){}
-  estados.notificacoes=Notification.permission==="granted"?"ativo":"recusado";pinta();
- }
- if(estados.localizacao!=="ativo"&&navigator.geolocation){
-  estados.localizacao="pedindo";pinta();
-  avisa("Vai aparecer o pedido de localização. É só aceitar.");
-  await new Promise(res=>navigator.geolocation.getCurrentPosition(()=>{estados.localizacao="ativo";res()},()=>{estados.localizacao="recusado";res()},{timeout:8000}));
-  pinta();
- }
- seguraTela();
- const p=ponte();
- if(p&&p.abrirFuncoes&&estados.nativas!=="ativo"){
-  avisa("Falta só a parte do Android: flutuar por cima, acessibilidade do teclado e bateria. Ao tocar em Continuar abre a tela do Android — aceita lá e volta, que aqui mostra o resultado. Nada abre sozinho.");
-  $("bNativa").style.display="block";
-  estado("Quase lá — toca em Continuar pra parte do Android");
- }else{
-  $("aviso").style.display="none";
-  estado("✅ Tudo ativo — nada pra configurar na mão");
- }
- ativando=false;pinta();
+var area=document.getElementById('area'),stream=null,chat=document.getElementById('chat');
+function mostra(h){area.innerHTML=h;area.style.display='block';}
+function fechaCam(){if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;document.getElementById('bCam').textContent='Câmera';}}
+function fechaChat(){chat.style.display='none';}
+function alternaChat(){chat.style.display=(chat.style.display==='flex')?'none':'flex';}
+document.getElementById('bolaKai').onclick=alternaChat;
+document.getElementById('bKai').onclick=alternaChat;
+document.getElementById('fecharChat').onclick=fechaChat;
+document.getElementById('sair').onclick=function(){fechaCam();fechaChat();area.style.display='none';if(history.length>1)history.back();};
+document.getElementById('bTudo').onclick=function(){mostra('Toque um por vez, só o que quiser ligar: Câmera, Teclado ou Kai nos botões aqui. Nada foi ligado sozinho.');};
+document.getElementById('bTec').onclick=function(){mostra('Teclado holográfico: <a href="https://korvil-app.github.io/sistemak/tecnologia/acessibilidade/teclado-holografico/v7/">abrir o teclado v7</a><br>Permissão nativa: segurar o botão SISTEMA K lá em cima no celular.');};
+document.getElementById('env').onclick=function(){var t=document.getElementById('txt');if(t.value.trim()){document.getElementById('msgs').innerHTML+='<div>Você: '+t.value.replace(/</g,'&lt;')+'</div>';t.value='';}};
+document.getElementById('bCam').onclick=async function(){
+ if(stream){fechaCam();area.style.display='none';return;}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+  mostra('<video id="v" autoplay playsinline muted></video><br>Toque em Câmera de novo para fechar.');
+  document.getElementById('v').srcObject=stream;this.textContent='Fechar câmera';
+ }catch(e){mostra('Câmera não abriu: permissão negada ou ocupada. Nada travou — pode sair quando quiser.');}
 };
-$("bNativa").onclick=()=>{
- const p=ponte();
- localStorage.setItem("korvil-nativas-pendente","1");
- avisa("Abrindo a tela do Android agora. Aceita flutuar, acessibilidade e bateria, depois volta pra cá.");
- if(p&&p.abrirFuncoes)p.abrirFuncoes();
-};
-document.addEventListener("visibilitychange",async()=>{
- if(document.visibilityState!=="visible")return;
- await confere();
- if(localStorage.getItem("korvil-nativas-pendente")==="1"){
-  localStorage.removeItem("korvil-nativas-pendente");
-  localStorage.setItem("korvil-nativas-ok","1");estados.nativas="ativo";pinta();
-  $("bNativa").style.display="none";$("aviso").style.display="none";
-  estado("✅ Voltou da tela do Android — tudo ativo, menu continua aqui");
- }
- if(localStorage.getItem("korvil-teclado-pendente")==="1"){
-  localStorage.removeItem("korvil-teclado-pendente");
-  localStorage.setItem("korvil-teclado-ok","1");estados.teclado="ativo";pinta();
-  avisa("Voltou do teclado. Se a chavinha ficou ligada, o teclado holográfico já funciona inclusive na tela de bloqueio, sem virar teclado padrão. Arrastar pra esquerda liga o teclado.");
-  estado("⌨ Teclado: chavinha aceita — menu continua aqui");
- }
-});
-confere();
-/* câmera sincronizada volta sozinha: ao abrir, ao voltar e ao desbloquear */
-if(localStorage.getItem("korvil-camera-sincronizada")==="1"){
- estado("● Câmera sincronizada — tocando em Câmera ela abre");
-}
-/* destravar: ao sair pra segundo plano pausa e libera tudo; voltar nunca reabre sozinho */
-function liberaTudo(){
- if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
- const c=$("cam");c.srcObject=null;c.style.display="none";
- $("centro").style.display="grid";
- if(wake){try{wake.release()}catch(_){}wake=null}
- ativando=false;
-}
-document.addEventListener("visibilitychange",()=>{
- if(document.visibilityState==="hidden")liberaTudo();
- else estado("● KORVIL ligado — menu na tela, nada travado");
-});
-addEventListener("pagehide",liberaTudo);
-/* gestos: direita = câmera, esquerda = teclado */
-let gx=0,gt=0,gseg=false;
-addEventListener("touchstart",e=>{gx=e.touches[0].clientX;gt=Date.now();gseg=false},{passive:true});
-addEventListener("touchmove",e=>{if($("chat").classList.contains("aberto")||stream)return;const dx=e.touches[0].clientX-gx;
- if(Date.now()-gt>180)gseg=true;
- if(gseg&&dx>60){gseg=false;gx=e.touches[0].clientX;abreCamera(false)}
- else if(gseg&&dx<-60){gseg=false;gx=e.touches[0].clientX;$("bTec").click()}},{passive:true});
-/* Kai: chaves para sempre no aparelho + chat sem travar */
-function chave(n){try{const p=ponte();return p?p.lerChave(n):localStorage.getItem("k_"+n)||""}catch(_){return""}}
-function salva(n,v){try{const p=ponte();if(p)p.salvarChave(n,v);localStorage.setItem("k_"+n,v)}catch(_){}}
-function detecta(t){const achou=[];
- t.split(/\n/).forEach(l=>{l=l.trim();let m;
-  if(m=l.match(/^(groq|openai|gemini)\s*[:=]\s*(\S+)$/i)){salva(m[1].toLowerCase(),m[2]);achou.push(m[1].toLowerCase())}
-  else if(/^gsk_/.test(l)){salva("groq",l);achou.push("groq")}
-  else if(/^AIza/.test(l)){salva("gemini",l);achou.push("gemini")}
-  else if(/^sk-/.test(l)){salva("openai",l);achou.push("openai")}});
- return achou}
-function add(t,c){const d=document.createElement("div");d.className="m "+c;d.textContent=t;$("msgs").appendChild(d);$("msgs").scrollTop=1e9;return d}
-async function chama(url,opt){
- const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),25000);
- try{const r=await fetch(url,Object.assign({},opt,{signal:ctl.signal}));return await r.json()}
- finally{clearTimeout(to)}
-}
-async function responde(q){
- const tentativas=[];
- const g=chave("groq"),o=chave("openai"),ge=chave("gemini");
- if(g)tentativas.push(async()=>{const j=await chama("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+g},body:JSON.stringify({model:"llama-3.3-70b-versatile",messages:[{role:"system",content:"Você é o Kai, IA geral do KORVIL. Responda em pt-BR, curto e direto."},{role:"user",content:q}]})});return j.choices&&j.choices[0]&&j.choices[0].message.content});
- if(o)tentativas.push(async()=>{const j=await chama("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+o},body:JSON.stringify({model:"gpt-4o-mini",messages:[{role:"user",content:q}]})});return j.choices&&j.choices[0]&&j.choices[0].message.content});
- if(ge)tentativas.push(async()=>{const j=await chama("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+ge,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:q}]}]})});return j.candidates&&j.candidates[0]&&j.candidates[0].content.parts[0].text});
- if(!tentativas.length)return "Sem chave ativada ainda, Criador. Cola aqui sua chave Groq, OpenAI ou Gemini que eu guardo só neste aparelho, para sempre, e já respondo.";
- for(const t of tentativas){try{const r=await t();if(r)return r}catch(_){}}
- return "As APIs não responderam agora, Criador. Tenta de novo daqui a pouco — suas chaves continuam guardadas.";
-}
-let enviando=false;
-async function enviar(){
- if(enviando)return;
- const t=$("txt").value.trim();if(!t)return;$("txt").value="";
- const achou=detecta(t);
- if(achou.length&&t.split(/\n/).every(l=>/^(groq|openai|gemini)\s*[:=]|^(gsk_|AIza|sk-)/i.test(l.trim()))){
-  add("🔑 Chave(s) ativada(s): "+achou.join(", ")+" — guardada(s) só neste aparelho, para sempre.","kai");return}
- add(t,"eu");enviando=true;
- const espera=add("Kai pensando…","kai");
- try{espera.textContent=await responde(t)}catch(e){espera.textContent="Não consegui responder agora."}
- enviando=false;$("msgs").scrollTop=1e9;
-}
-$("env").onclick=enviar;
-$("txt").onkeydown=e=>{if(e.key==="Enter")enviar()};
-$("bolaKai").onclick=()=>$("chat").classList.toggle("aberto");
-$("bFechar").onclick=()=>{liberaTudo();$("chat").classList.remove("aberto");$("aviso").style.display="none";estado("Menu fechado — aperta o botão voltar/home do celular pra sair, nada preso")};
-add("Kai aqui, Criador. Cola suas chaves ou já pergunta.","kai");
+document.addEventListener('visibilitychange',function(){if(document.hidden){fechaCam();fechaChat();}});
 </script></body></html>
