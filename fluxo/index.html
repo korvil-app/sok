@@ -2,10 +2,24 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KORVIL</title>
-<style>body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:40px 20px}h1{letter-spacing:4px}button{display:block;width:100%;max-width:320px;margin:14px auto;padding:16px;font-size:18px;border:2px solid #00cfff;border-radius:12px;background:#00121c;color:#fff}p{color:#9ad}a{color:#00cfff}#cam{display:none;width:min(320px,90vw);border:2px solid #00cfff;border-radius:12px;transform:scaleX(-1)}#octa{display:none;font-size:44px;color:#00cfff;text-shadow:0 0 18px #7b2ff7}</style>
+<style>body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:40px 20px}h1{letter-spacing:4px}button{display:block;width:100%;max-width:320px;margin:14px auto;padding:16px;font-size:18px;border:2px solid #00cfff;border-radius:12px;background:#00121c;color:#fff}p{color:#9ad}a{color:#00cfff}#cam{display:none;width:min(320px,90vw);border:2px solid #00cfff;border-radius:12px;transform:scaleX(-1)}#octa{display:none;font-size:44px;color:#00cfff;text-shadow:0 0 18px #7b2ff7}
+#kaiBtn{position:fixed;right:16px;bottom:16px;width:64px;height:64px;border-radius:50%;padding:0;margin:0;font-size:15px;font-weight:bold;border:2px solid #00e5ff;background:#00121c;box-shadow:0 0 18px #00cfff;z-index:9}
+#kaiChat{display:none;position:fixed;right:12px;bottom:90px;width:min(340px,92vw);background:#050510;border:2px solid #00cfff;border-radius:14px;padding:12px;z-index:9;text-align:left;box-shadow:0 0 22px #7b2ff7}
+#kaiChat b{color:#00e5ff}#kaiLog{font-size:14px;color:#cfe;max-height:120px;overflow:auto;margin:8px 0;white-space:pre-wrap}
+#pedido{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #00cfff;background:#000;color:#fff;font-size:16px}
+#kaiChat button{display:inline-block;width:auto;margin:8px 4px 0 0;padding:10px 14px;font-size:15px}
+#exec{display:none;gap:10px;margin:16px auto;max-width:1100px;text-align:left}
+#prevWrap{flex:2;border:2px solid #7b2ff7;border-radius:12px;overflow:hidden;background:#000}
+#prevTitulo{padding:8px 12px;color:#00e5ff;font-size:15px}
+#prev{width:100%;height:62vh;border:0;background:#fff}
+#donas{flex:1}#donas button{font-size:15px;padding:12px}
+#passos{display:none;position:fixed;left:0;right:0;bottom:0;background:#050510;border-top:2px solid #00cfff;color:#cfe;padding:10px 86px 10px 12px;font-size:14px;z-index:8;text-align:left}
+#passos .ok{color:#00e5ff}
+@media(max-width:700px){#exec{flex-direction:column}#prev{height:55vh}}
+</style>
 </head><body>
 <h1>KORVIL</h1>
-<p>conteúdo 236 — ultra leve, destravado</p>
+<p>conteúdo 237 — execução ao vivo, leve, destravado</p>
 <p id="msg">Nada liga sozinho. Só no seu toque.</p>
 <video id="cam" autoplay playsinline muted></video>
 <div id="octa">◆</div>
@@ -13,6 +27,16 @@
 <button onclick="location.reload()">Atualizar</button>
 <button onclick="history.back()">Sair</button>
 <p><a href="https://korvil-app.github.io/sistemak/tecnologia/acessibilidade/teclado-holografico/v7/">Teclado holográfico</a> · <a href="https://korvil-app.github.io/kor/gesto/teclado-holografico-ativacao/v2/">Câmera/mão K-O.R</a></p>
+
+<div id="exec"><div id="prevWrap"><div id="prevTitulo">Prévia</div><iframe id="prev" title="Prévia da IA executora" loading="lazy"></iframe></div><div id="donas"></div></div>
+<div id="passos"></div>
+<button id="kaiBtn" aria-label="Abrir mini chat do Kai">KAI</button>
+<div id="kaiChat">
+<b>Kai</b> <button id="kaiFechar" style="float:right;margin:0;padding:4px 10px">✕</button>
+<div id="kaiLog">Fala ou escreve o pedido. Eu chamo a IA dona e você vê executando à direita.</div>
+<input id="pedido" placeholder="Ex.: cria uma telinha / edita uma imagem / treino do aluno">
+<button id="falar">🎙 Falar</button><button id="executar">Executar</button>
+</div>
 <script>
 const msg=document.getElementById('msg'),cam=document.getElementById('cam'),btn=document.getElementById('sync'),octa=document.getElementById('octa');
 let stream=null,timer=null,prev=null,stable=0,holdT=null;
@@ -46,5 +70,69 @@ btn.onclick=async()=>{
 // tocar = clique; manter = mouse (octaedro translúcido)
 addEventListener('pointerdown',e=>{holdT=setTimeout(()=>{octa.style.display='block';octa.style.opacity='.55';},450);});
 addEventListener('pointerup',()=>{clearTimeout(holdT);octa.style.display='none';});
+</script>
+
+<script>
+// 237: execucao ao vivo. Nada carrega ate ele tocar/falar o pedido.
+const DONAS=[
+["K-ALMA","https://korvil-app.github.io/kalma/",["saude","beleza","bem estar","pele","cabelo"]],
+["K-AFORTUNADO","https://korvil-app.github.io/kafortunado/",["dinheiro","financa","salario","lucro","orcamento","preco"]],
+["K-TP","https://korvil-app.github.io/ktp/projeto-transformacao/",["treino","aluno","academia","mensalidade","transformacao","exercicio"]],
+["SISTEMA K","https://korvil-app.github.io/sistemak/tecnologia/acessibilidade/teclado-holografico/v7/",["teclado","servico","documento","profissional","conserto"]],
+["K.L","https://korvil-app.github.io/kloja/",["loja","produto","comprar","vender","checkout","carrinho"]],
+["K-OMFOME","https://korvil-app.github.io/komfome/",["comida","delivery","fome","restaurante","lanche"]],
+["K-A.I","https://korvil-app.github.io/kai/",["ideia","prompt","estrategia","texto","kai"]],
+["K-B.D","https://korvil-app.github.io/kbd/",["cliente","dado","cadastro","banco de dados","lista de clientes"]],
+["K-O.R","https://korvil-app.github.io/kor/gesto/teclado-holografico-ativacao/v2/",["camera","gesto","mao","visao","mouse"]],
+["Alfa","https://korvil-app.github.io/alfa/mapa-k/",["mapa","torre","memoria","arquivo guardado","fonte"]],
+["Forja","https://korvil-app.github.io/forja/molda/",["cria","criar","tela","telinha","codigo","app","site","pagina","converter","arquivo","molda","forja"]],
+["S.O.K.","https://korvil-app.github.io/sok/",["sistema","automacao","controlar","ligar tudo","sok"]],
+["Ômega","https://korvil-app.github.io/omega/",["executar tudo","entregar","concluir","omega"]],
+["K-ONVERSA","https://korvil-app.github.io/konversa/",["anuncio","voz","conversa","rede social","mensagem","divulgar"]],
+["K-EDITOR","https://korvil-app.github.io/keditor/",["imagem","foto","video","editar","desenho","arte"]],
+["K-LONE","https://korvil-app.github.io/klone/",["clone","clonar","copiar site","recriar pagina"]]
+];
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function passo(etapa,quem){
+ const nomes=["ouviu","chamou a dona","executando","pronto"];
+ $('passos').style.display='block';
+ $('passos').innerHTML=nomes.map((n,i)=>'<span class="'+(i<=etapa?'ok':'')+'">'+(i<=etapa?'✓ ':'○ ')+n+'</span>').join(' → ')+' — <b>'+quem+'</b>';
+}
+function abrirDona(d){
+ $('exec').style.display='flex';
+ $('prevTitulo').textContent='Executando: '+d[0];
+ passo(2,d[0]);
+ const prev=$('prev');
+ prev.onload=()=>passo(3,d[0]+' (página dela aberta à direita)');
+ prev.src=d[1];
+ $('exec').scrollIntoView({behavior:'smooth'});
+}
+function executarPedido(){
+ const txt=$('pedido').value.trim();
+ if(!txt){$('kaiLog').textContent='Fala ou escreve o pedido primeiro.';return;}
+ const t=norm(txt);
+ let achadas=DONAS.filter(d=>d[2].some(k=>t.includes(k)));
+ if(!achadas.length)achadas=[DONAS[6]]; // Kai
+ achadas=achadas.slice(0,3);
+ const quem=achadas.map(d=>d[0]).join(' + ');
+ passo(1,quem);
+ $('kaiLog').textContent='Pedido: '+txt+'\nKai chamou: '+quem+'. Abrindo à direita…';
+ $('donas').innerHTML=achadas.map((d,i)=>'<button data-i="'+i+'">'+d[0]+' executando</button>').join('');
+ [...$('donas').children].forEach((b,i)=>b.onclick=()=>abrirDona(achadas[i]));
+ abrirDona(achadas[0]);
+}
+$('kaiBtn').onclick=()=>{const c=$('kaiChat');c.style.display=c.style.display==='block'?'none':'block';if(c.style.display==='block')$('pedido').focus();};
+$('kaiFechar').onclick=()=>$('kaiChat').style.display='none';
+$('executar').onclick=executarPedido;
+$('pedido').addEventListener('keydown',e=>{if(e.key==='Enter')executarPedido();});
+$('falar').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('kaiLog').textContent='Voz não suportada aqui. Escreve o pedido.';return;}
+ const r=new SR();r.lang='pt-BR';
+ r.onresult=e=>{$('pedido').value=e.results[0][0].transcript;executarPedido();};
+ r.onerror=()=>$('kaiLog').textContent='Não ouvi. Toca em Falar de novo.';
+ r.start();$('kaiLog').textContent='Ouvindo… fala o pedido.';
+};
 </script>
 </body></html>
