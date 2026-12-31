@@ -32,7 +32,7 @@ button{display:block;width:min(92vw,380px);margin:10px auto;padding:15px;backgro
 <button id="bTec">⌨ Teclado holográfico</button>
 <button id="bFunc">Permissões nativas / funções</button>
 <p id="dica">Segurar na tela e arrastar um pouquinho:<br>para a <b>direita</b> abre a câmera sincronizada<br>para a <b>esquerda</b> liga o teclado<br>Tocar na câmera volta.</p>
-<p id="ver">conteúdo 227 — entra por dentro da casca instalada</p>
+<p id="ver">conteúdo 228 — entra por dentro da casca instalada</p>
 </div></main>
 <div id="bolaKai">K-A.I</div>
 <section id="chat"><header><b>Kai</b><br><small>cole suas chaves (Groq/OpenAI/Gemini), uma por linha — ficam só neste aparelho, para sempre</small></header>
@@ -80,6 +80,19 @@ $("bTudo").onclick=async()=>{
  if(p&&p.abrirFuncoes){estado("Agora as nativas: aceita flutuar, acessibilidade e bateria na tela do Android");setTimeout(()=>p.abrirFuncoes(),600)}
  else estado(camOk?"● Câmera e microfone sincronizados":"Falta aceitar a permissão da câmera/microfone");
 };
+/* ao abrir a primeira vez já pede as permissões na tela: ele só aceita */
+async function pedePermissoesAoAbrir(){
+ if(localStorage.getItem("korvil-permissoes-228")==="1")return;
+ localStorage.setItem("korvil-permissoes-228","1");
+ estado("Aceita as permissões que aparecerem — é só aceitar que já funciona");
+ const camOk=await abreCamera(true);
+ if(camOk)fechaCamera();
+ try{if(window.Notification&&Notification.permission==="default")await Notification.requestPermission()}catch(_){}
+ seguraTela();
+ const p=ponte();
+ if(p&&p.abrirFuncoes)setTimeout(()=>p.abrirFuncoes(),700);
+}
+setTimeout(pedePermissoesAoAbrir,500);
 /* câmera sincronizada volta sozinha: ao abrir, ao voltar e ao desbloquear */
 if(localStorage.getItem("korvil-camera-sincronizada")==="1"){
  estado("● Câmera sincronizada — tocando em Câmera ela abre");
