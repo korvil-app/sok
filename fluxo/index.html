@@ -2,12 +2,49 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KORVIL</title>
-<style>body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:48px 20px}h1{letter-spacing:4px}button{display:block;width:100%;max-width:320px;margin:14px auto;padding:16px;font-size:18px;border:2px solid #00cfff;border-radius:12px;background:#00121c;color:#fff}p{color:#9ad}</style>
+<style>body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:40px 20px}h1{letter-spacing:4px}button{display:block;width:100%;max-width:320px;margin:14px auto;padding:16px;font-size:18px;border:2px solid #00cfff;border-radius:12px;background:#00121c;color:#fff}p{color:#9ad}a{color:#00cfff}#cam{display:none;width:min(320px,90vw);border:2px solid #00cfff;border-radius:12px;transform:scaleX(-1)}#octa{display:none;font-size:44px;color:#00cfff;text-shadow:0 0 18px #7b2ff7}</style>
 </head><body>
 <h1>KORVIL</h1>
-<p>conteúdo 235 — ultra leve, destravado</p>
+<p>conteúdo 236 — ultra leve, destravado</p>
 <p id="msg">Nada liga sozinho. Só no seu toque.</p>
-<button onclick="document.getElementById('msg').textContent='Toque funcionando.'">Testar toque</button>
+<video id="cam" autoplay playsinline muted></video>
+<div id="octa">◆</div>
+<button id="sync">Sincronizar mão</button>
 <button onclick="location.reload()">Atualizar</button>
-<button onclick="history.back();document.getElementById('msg').textContent='Pode fechar o app pelo botão de voltar do celular.'">Sair</button>
+<button onclick="history.back()">Sair</button>
+<p><a href="https://korvil-app.github.io/sistemak/tecnologia/acessibilidade/teclado-holografico/v7/">Teclado holográfico</a> · <a href="https://korvil-app.github.io/kor/gesto/teclado-holografico-ativacao/v2/">Câmera/mão K-O.R</a></p>
+<script>
+const msg=document.getElementById('msg'),cam=document.getElementById('cam'),btn=document.getElementById('sync'),octa=document.getElementById('octa');
+let stream=null,timer=null,prev=null,stable=0,holdT=null;
+const saved=localStorage.getItem('korvil-mao-sync');
+if(saved)msg.textContent='Mão já sincronizada neste aparelho. Toque para sincronizar de novo.';
+function parar(){if(timer)clearInterval(timer);timer=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;cam.style.display='none';}
+addEventListener('pagehide',parar);document.addEventListener('visibilitychange',()=>{if(document.hidden)parar();});
+btn.onclick=async()=>{
+ if(stream){parar();msg.textContent='Sincronização parada.';btn.textContent='Sincronizar mão';return;}
+ try{
+  msg.textContent='Sincronizando… palma aberta diante da câmera.';
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240}},audio:false});
+  cam.srcObject=stream;cam.style.display='block';btn.textContent='Parar';
+  const cv=document.createElement('canvas');cv.width=64;cv.height=48;const cx=cv.getContext('2d',{willReadFrequently:true});
+  prev=null;stable=0;
+  timer=setInterval(()=>{
+   if(cam.readyState<2)return;
+   cx.drawImage(cam,0,0,64,48);const d=cx.getImageData(0,0,64,48).data;let sum=0,diff=0;
+   for(let i=0;i<d.length;i+=16){const g=(d[i]+d[i+1]+d[i+2])/3;sum+=g;if(prev)diff+=Math.abs(g-prev[i/16]);}
+   const n=d.length/16,avg=sum/n,mov=prev?diff/n:99;
+   prev=[];for(let i=0;i<d.length;i+=16)prev.push((d[i]+d[i+1]+d[i+2])/3);
+   if(mov>2&&mov<28)stable++;else if(mov>=28)stable=0;
+   msg.textContent='Sincronizando… segure a palma aberta ('+Math.min(stable,6)+'/6)';
+   if(stable>=6){
+    localStorage.setItem('korvil-mao-sync',JSON.stringify({quando:Date.now(),luz:Math.round(avg),espelhada:true}));
+    parar();btn.textContent='Sincronizar mão';msg.textContent='Mão sincronizada e salva neste aparelho.';
+   }
+  },350);
+ }catch(e){parar();btn.textContent='Sincronizar mão';msg.textContent='Câmera não liberada. Toque de novo e permita a câmera.';}
+};
+// tocar = clique; manter = mouse (octaedro translúcido)
+addEventListener('pointerdown',e=>{holdT=setTimeout(()=>{octa.style.display='block';octa.style.opacity='.55';},450);});
+addEventListener('pointerup',()=>{clearTimeout(holdT);octa.style.display='none';});
+</script>
 </body></html>
