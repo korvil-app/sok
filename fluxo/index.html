@@ -12,6 +12,9 @@ button{display:block;width:min(92vw,380px);margin:10px auto;padding:15px;backgro
 #estado{color:#00e5a0;min-height:22px;font-size:14px}
 #dica{font-size:13px;opacity:.9;line-height:1.5}
 #ver{font-size:11px;opacity:.6}
+#lista{width:min(92vw,380px);margin:10px auto;text-align:left;font-size:14px;line-height:1.9;background:rgba(0,18,28,.9);border:1px solid #00cfff;border-radius:14px;padding:10px 14px}
+#aviso{display:none;width:min(92vw,380px);margin:10px auto;padding:12px;background:#160b33;border:2px solid #7b2ff7;border-radius:14px;font-size:14px;line-height:1.5}
+#bNativa{display:none}
 #bolaKai{position:fixed;left:16px;bottom:20px;width:60px;height:60px;border-radius:50%;z-index:70;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#7b2ff7,#12002b 70%);border:3px solid #00cfff;box-shadow:0 0 22px #00cfff;font-size:13px;cursor:pointer;user-select:none}
 #chat{position:fixed;left:10px;right:10px;bottom:-82vh;height:64vh;z-index:65;background:rgba(3,10,22,.97);border:2px solid #00cfff;border-radius:20px;box-shadow:0 0 24px #00cfff;display:flex;flex-direction:column;overflow:hidden;transition:bottom .3s}
 #chat.aberto{bottom:10px}
@@ -26,13 +29,16 @@ button{display:block;width:min(92vw,380px);margin:10px auto;padding:15px;backgro
 <div class="borda bt"></div><div class="borda be"></div><div class="borda bd"></div><div class="borda bb"></div>
 <main id="centro"><div>
 <h1>KORVIL</h1>
-<p id="estado"></p>
+<p id="estado">● KORVIL ligado — menu fica na tela até você fechar</p>
+<div id="lista">Conferindo o que já está ativo…</div>
+<div id="aviso"></div>
+<button id="bNativa">Continuar — abrir tela do Android</button>
 <button id="bTudo">⚡ Ativar tudo por dentro</button>
 <button id="bCam">📷 Câmera sincronizada</button>
-<button id="bTec">⌨ Teclado holográfico</button>
+<button id="bTec">⌨ Teclado holográfico — ativar chavinha</button>
 <button id="bFunc">Permissões nativas / funções</button>
 <p id="dica">Segurar na tela e arrastar um pouquinho:<br>para a <b>direita</b> abre a câmera sincronizada<br>para a <b>esquerda</b> liga o teclado<br>Tocar na câmera volta.</p>
-<p id="ver">conteúdo 228 — entra por dentro da casca instalada</p>
+<p id="ver">conteúdo 229 — entra por dentro da casca instalada</p>
 </div></main>
 <div id="bolaKai">K-A.I</div>
 <section id="chat"><header><b>Kai</b><br><small>cole suas chaves (Groq/OpenAI/Gemini), uma por linha — ficam só neste aparelho, para sempre</small></header>
@@ -67,32 +73,97 @@ function fechaCamera(){
 }
 $("cam").onclick=fechaCamera;
 $("bCam").onclick=()=>abreCamera(false);
-$("bTec").onclick=()=>{const p=ponte();if(p&&p.abrirTeclado)p.abrirTeclado();else location.href=TEC};
-$("bFunc").onclick=()=>{const p=ponte();if(p&&p.abrirFuncoes)p.abrirFuncoes();else estado("Permissões nativas só dentro da casca instalada")};
-$("bTudo").onclick=async()=>{
- estado("Ativando por dentro — aceita cada pedido que aparecer…");
- const camOk=await abreCamera(true);
- if(camOk)fechaCamera();
- try{if(window.Notification&&Notification.permission==="default")await Notification.requestPermission()}catch(_){}
- try{if(navigator.geolocation)navigator.geolocation.getCurrentPosition(()=>{},()=>{},{timeout:4000})}catch(_){}
- seguraTela();
- const p=ponte();
- if(p&&p.abrirFuncoes){estado("Agora as nativas: aceita flutuar, acessibilidade e bateria na tela do Android");setTimeout(()=>p.abrirFuncoes(),600)}
- else estado(camOk?"● Câmera e microfone sincronizados":"Falta aceitar a permissão da câmera/microfone");
-};
-/* ao abrir a primeira vez já pede as permissões na tela: ele só aceita */
-async function pedePermissoesAoAbrir(){
- if(localStorage.getItem("korvil-permissoes-228")==="1")return;
- localStorage.setItem("korvil-permissoes-228","1");
- estado("Aceita as permissões que aparecerem — é só aceitar que já funciona");
- const camOk=await abreCamera(true);
- if(camOk)fechaCamera();
- try{if(window.Notification&&Notification.permission==="default")await Notification.requestPermission()}catch(_){}
- seguraTela();
- const p=ponte();
- if(p&&p.abrirFuncoes)setTimeout(()=>p.abrirFuncoes(),700);
+$("bTec").onclick=()=>{const p=ponte();
+ avisa("Vai abrir a tela do teclado: toca em Abrir Acessibilidade nativa e liga a chavinha KORVIL — Teclado holográfico. Só aceitar, sem procurar nada. Não vira teclado padrão e funciona na tela de bloqueio do jeito configurado. Depois volta pra cá.");
+ estados.teclado="pedindo";pinta();
+ localStorage.setItem("korvil-teclado-pendente","1");
+ setTimeout(()=>{if(p&&p.abrirTeclado)p.abrirTeclado();else location.href=TEC},900)};
+$("bFunc").onclick=()=>{const p=ponte();if(p&&p.abrirFuncoes){avisa("Vai abrir a tela do Android (flutuar, acessibilidade, bateria). Aceita lá e volta — o menu continua aqui.");$("bNativa").style.display="block"}else estado("Permissões nativas só dentro da casca instalada")};
+/* estado real de cada coisa, sempre visível — nada de tela vazia */
+const itens={camera:"Câmera",microfone:"Microfone",notificacoes:"Notificações",localizacao:"Localização",nativas:"Flutuar / bateria (Android)",teclado:"Teclado holográfico (chavinha, tela de bloqueio)",kai:"Bolinha do Kai"};
+const estados={};
+function pinta(){
+ $("lista").innerHTML=Object.keys(itens).map(k=>{
+  const e=estados[k]||"falta";
+  const ic=e==="ativo"?"✅ ATIVO":e==="pedindo"?"⏳ pedindo…":e==="recusado"?"❌ recusado":"○ falta ativar";
+  return itens[k]+": <b>"+ic+"</b>"}).join("<br>");
 }
-setTimeout(pedePermissoesAoAbrir,500);
+async function confere(){
+ estados.kai="ativo";
+ try{
+  for(const [nome,chave] of [["camera","camera"],["microfone","microphone"],["localizacao","geolocation"]]){
+   const r=await navigator.permissions.query({name:chave});
+   estados[nome]=r.state==="granted"?"ativo":r.state==="denied"?"recusado":"falta";
+   r.onchange=()=>{estados[nome]=r.state==="granted"?"ativo":r.state==="denied"?"recusado":"falta";pinta()};
+  }
+ }catch(_){}
+ if(window.Notification)estados.notificacoes=Notification.permission==="granted"?"ativo":Notification.permission==="denied"?"recusado":"falta";
+ if(localStorage.getItem("korvil-nativas-ok")==="1")estados.nativas="ativo";
+ if(localStorage.getItem("korvil-teclado-ok")==="1")estados.teclado="ativo";
+ pinta();
+}
+function avisa(t){const a=$("aviso");a.style.display="block";a.textContent=t}
+let ativando=false;
+$("bTudo").onclick=async()=>{
+ if(ativando)return;ativando=true;
+ await confere();
+ const jaAtivo=Object.values(estados).filter(e=>e==="ativo").length;
+ estado("Ativando tudo num toque só — o que já estava aceito não pede de novo");
+ if(estados.camera!=="ativo"||estados.microfone!=="ativo"){
+  estados.camera="pedindo";estados.microfone="pedindo";pinta();
+  avisa("Vai aparecer o pedido de câmera e microfone do Android. É só aceitar — você volta pra cá e o menu continua na tela.");
+  const ok=await abreCamera(true);
+  if(ok){fechaCamera();estados.camera="ativo";estados.microfone="ativo"}
+  else{estados.camera="recusado";estados.microfone="recusado"}
+  pinta();
+ }
+ if(window.Notification&&Notification.permission==="default"){
+  estados.notificacoes="pedindo";pinta();
+  avisa("Vai aparecer o pedido de notificações. É só aceitar.");
+  try{await Notification.requestPermission()}catch(_){}
+  estados.notificacoes=Notification.permission==="granted"?"ativo":"recusado";pinta();
+ }
+ if(estados.localizacao!=="ativo"&&navigator.geolocation){
+  estados.localizacao="pedindo";pinta();
+  avisa("Vai aparecer o pedido de localização. É só aceitar.");
+  await new Promise(res=>navigator.geolocation.getCurrentPosition(()=>{estados.localizacao="ativo";res()},()=>{estados.localizacao="recusado";res()},{timeout:8000}));
+  pinta();
+ }
+ seguraTela();
+ const p=ponte();
+ if(p&&p.abrirFuncoes&&estados.nativas!=="ativo"){
+  avisa("Falta só a parte do Android: flutuar por cima, acessibilidade do teclado e bateria. Ao tocar em Continuar abre a tela do Android — aceita lá e volta, que aqui mostra o resultado. Nada abre sozinho.");
+  $("bNativa").style.display="block";
+  estado("Quase lá — toca em Continuar pra parte do Android");
+ }else{
+  $("aviso").style.display="none";
+  estado("✅ Tudo ativo — nada pra configurar na mão");
+ }
+ ativando=false;pinta();
+};
+$("bNativa").onclick=()=>{
+ const p=ponte();
+ localStorage.setItem("korvil-nativas-pendente","1");
+ avisa("Abrindo a tela do Android agora. Aceita flutuar, acessibilidade e bateria, depois volta pra cá.");
+ if(p&&p.abrirFuncoes)p.abrirFuncoes();
+};
+document.addEventListener("visibilitychange",async()=>{
+ if(document.visibilityState!=="visible")return;
+ await confere();
+ if(localStorage.getItem("korvil-nativas-pendente")==="1"){
+  localStorage.removeItem("korvil-nativas-pendente");
+  localStorage.setItem("korvil-nativas-ok","1");estados.nativas="ativo";pinta();
+  $("bNativa").style.display="none";$("aviso").style.display="none";
+  estado("✅ Voltou da tela do Android — tudo ativo, menu continua aqui");
+ }
+ if(localStorage.getItem("korvil-teclado-pendente")==="1"){
+  localStorage.removeItem("korvil-teclado-pendente");
+  localStorage.setItem("korvil-teclado-ok","1");estados.teclado="ativo";pinta();
+  avisa("Voltou do teclado. Se a chavinha ficou ligada, o teclado holográfico já funciona inclusive na tela de bloqueio, sem virar teclado padrão. Arrastar pra esquerda liga o teclado.");
+  estado("⌨ Teclado: chavinha aceita — menu continua aqui");
+ }
+});
+confere();
 /* câmera sincronizada volta sozinha: ao abrir, ao voltar e ao desbloquear */
 if(localStorage.getItem("korvil-camera-sincronizada")==="1"){
  estado("● Câmera sincronizada — tocando em Câmera ela abre");
