@@ -58,14 +58,14 @@ a{color:#00cfff}
 .kai-send svg{width:17px;height:17px}
 </style></head><body>
 <h1>KORVIL</h1>
-<p>Destravado. Chat do Kai fechado.<br>Só acontece o que você tocar.</p>
+<p>Folha mínima. Chat do Kai fechado.<br>Um toque ativa e joga pra dentro o que já está no GitHub. Ninguém busca nada.</p>
 <button id="bTudo">Ativar tudo</button>
 <button id="bCam">Câmera</button>
 <button id="bTec">Teclado</button>
 <button id="bKai">Kai</button>
 <button id="sair">Sair</button>
 <div id="area"></div>
-<p id="ver">conteúdo 233 — chat preto do Kai com APIs, fechado ao abrir, sair sempre</p>
+<p id="ver">conteúdo 234 — casca só ativa e joga pra dentro, sem busca, chat fechado ao abrir, sair sempre</p>
 <button id="bolaKai" type="button" aria-label="Abrir chat do Kai"></button>
 <section id="kaiPanel" aria-label="Chat do K-A.I" aria-hidden="true">
 <div class="kai-head"><span id="kaiHeadIco"></span><span><b>K-A.I</b><small id="kaiStatus">IA geral do KORVIL</small></span><span class="sp"></span>
@@ -186,13 +186,14 @@ kaiRefresh(true);
 document.getElementById('bolaKai').onclick=alternaChat;
 document.getElementById('bKai').onclick=alternaChat;
 document.getElementById('fecharChat').onclick=fechaChat;
-document.getElementById('sair').onclick=function(){fechaCam();fechaChat();area.style.display='none';if(history.length>1)history.back();};
-document.getElementById('bTudo').onclick=function(){mostra('Toque um por vez, só o que quiser ligar: Câmera, Teclado ou Kai nos botões aqui. Nada foi ligado sozinho.');};
-document.getElementById('bTec').onclick=function(){mostra('Teclado holográfico: <a href="https://korvil-app.github.io/sistemak/tecnologia/acessibilidade/teclado-holografico/v7/">abrir o teclado v7</a><br>Permissão nativa: segurar o botão SISTEMA K lá em cima no celular.');};
+document.getElementById('sair').onclick=function(){fechaCam();fechaChat();area.innerHTML='';area.style.display='none';if(history.length>1)history.back();};
+function jogaTeclado(){mostra('<iframe src="https://korvil-app.github.io/sistemak/tecnologia/acessibilidade/teclado-holografico/v7/" style="width:100%;height:62vh;border:0;border-radius:12px;background:#000" allow="camera;microphone"></iframe><br>Teclado já jogado pra dentro. Permissão nativa: segurar SISTEMA K lá em cima.');}
+document.getElementById('bTudo').onclick=function(){jogaTeclado();toggleKaiPanel(true);if(!stream)document.getElementById('bCam').click();};
+document.getElementById('bTec').onclick=jogaTeclado;
 document.getElementById('bCam').onclick=async function(){
  if(stream){fechaCam();area.style.display='none';return;}
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
-  mostra('<video id="v" autoplay playsinline muted></video><br>Toque em Câmera de novo para fechar.');
+  area.style.display='block';if(!document.getElementById('v'))area.insertAdjacentHTML('beforeend','<video id="v" autoplay playsinline muted></video><br>Toque em Câmera de novo para fechar.');
   document.getElementById('v').srcObject=stream;this.textContent='Fechar câmera';
  }catch(e){mostra('Câmera não abriu: permissão negada ou ocupada. Nada travou — pode sair quando quiser.');}
 };
