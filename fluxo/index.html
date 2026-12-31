@@ -1,1 +1,45 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>KORVIL</title><meta http-equiv="refresh" content="0;url=https://korvil-app.github.io/korvil-app/app/index.html"><link rel="canonical" href="https://korvil-app.github.io/korvil-app/app/index.html"><script>location.replace("https://korvil-app.github.io/korvil-app/app/index.html"+location.search+location.hash);</script></head><body style="background:#000;color:#fff;font-family:sans-serif"><p>Abrindo o index único do KORVIL… <a style="color:#b78bff" href="https://korvil-app.github.io/korvil-app/app/index.html">Abrir</a></p></body></html>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KORVIL</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Arial,sans-serif;font-weight:700;overflow:hidden}
+.borda{position:fixed;background:#00cfff;box-shadow:0 0 14px #00cfff;z-index:50;pointer-events:none}
+.bt{top:0;left:0;right:0;height:3px}.be{left:0;top:0;bottom:0;width:3px}.bd{right:0;top:0;bottom:0;width:3px}.bb{bottom:0;left:0;right:0;height:3px}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;background:#000}
+#centro{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+h1{color:#00cfff;letter-spacing:3px;text-shadow:0 0 18px #7b2ff7}
+button{display:block;width:min(92vw,380px);margin:12px auto;padding:16px;background:#00121c;color:#fff;border:2px solid #00cfff;border-radius:14px;font-size:17px;font-weight:700;box-shadow:0 0 14px #00cfff}
+#estado{color:#00e5a0;min-height:22px}
+#dica{font-size:14px;opacity:.9;line-height:1.5}
+</style></head><body>
+<video id="cam" autoplay playsinline muted></video>
+<div class="borda bt"></div><div class="borda be"></div><div class="borda bd"></div><div class="borda bb"></div>
+<main id="centro"><div>
+<h1>KORVIL</h1>
+<p id="estado"></p>
+<button id="bCam">📷 Ativar sincronização da câmera</button>
+<button id="bTec">⌨ Teclado holográfico</button>
+<p id="dica">Segurar direto na tela e arrastar um pouquinho:<br>para a <b>direita</b> abre a câmera sincronizada<br>para a <b>esquerda</b> liga o teclado</p>
+</div></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const TEC="https://korvil-app.github.io/sistemak/tecnologia/acessibilidade/teclado-holografico/v7/";
+function estado(t){$("estado").textContent=t}
+if(localStorage.getItem("korvil-camera-sincronizada")==="1")estado("● Câmera sincronizada");
+async function abreCamera(){
+ estado("Câmera — sincronizando…");
+ try{
+  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+  $("cam").srcObject=s;$("cam").style.display="block";$("centro").style.display="none";
+  localStorage.setItem("korvil-camera-sincronizada","1");
+ }catch(e){estado("Câmera — falta aceitar a permissão da câmera");}
+}
+$("bCam").onclick=abreCamera;
+$("bTec").onclick=()=>location.href=TEC;
+let gx=0,gt=0,gseg=false;
+addEventListener("touchstart",e=>{gx=e.touches[0].clientX;gt=Date.now();gseg=false},{passive:true});
+addEventListener("touchmove",e=>{const dx=e.touches[0].clientX-gx;
+ if(Date.now()-gt>180)gseg=true;
+ if(gseg&&dx>60){gseg=false;gx=e.touches[0].clientX;abreCamera()}
+ else if(gseg&&dx<-60){gseg=false;gx=e.touches[0].clientX;location.href=TEC}},{passive:true});
+</script></body></html>
