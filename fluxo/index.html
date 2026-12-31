@@ -17,7 +17,7 @@ button{display:block;width:min(92vw,380px);margin:10px auto;padding:15px;backgro
 #bNativa{display:none}
 #bolaKai{position:fixed;left:16px;bottom:20px;width:60px;height:60px;border-radius:50%;z-index:70;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#7b2ff7,#12002b 70%);border:3px solid #00cfff;box-shadow:0 0 22px #00cfff;font-size:13px;cursor:pointer;user-select:none}
 #chat{position:fixed;left:10px;right:10px;bottom:-82vh;height:64vh;z-index:65;background:rgba(3,10,22,.97);border:2px solid #00cfff;border-radius:20px;box-shadow:0 0 24px #00cfff;display:flex;flex-direction:column;overflow:hidden;transition:bottom .3s}
-#chat.aberto{bottom:10px}
+#chat{display:none}#chat.aberto{display:flex;bottom:10px}
 #chat header{padding:10px;text-align:center;border-bottom:1px solid #00cfff}
 #msgs{flex:1;overflow:auto;padding:10px}.m{margin:7px 0;padding:9px;border-radius:13px;max-width:88%;white-space:pre-wrap;font-size:14px}
 .eu{background:#123a5c;margin-left:auto}.kai{background:#160b33;border:1px solid #7b2ff7}
@@ -37,8 +37,9 @@ button{display:block;width:min(92vw,380px);margin:10px auto;padding:15px;backgro
 <button id="bCam">📷 Câmera sincronizada</button>
 <button id="bTec">⌨ Teclado holográfico — ativar chavinha</button>
 <button id="bFunc">Permissões nativas / funções</button>
+<button id="bFechar">✕ Fechar menu / sair</button>
 <p id="dica">Segurar na tela e arrastar um pouquinho:<br>para a <b>direita</b> abre a câmera sincronizada<br>para a <b>esquerda</b> liga o teclado<br>Tocar na câmera volta.</p>
-<p id="ver">conteúdo 230 — entra por dentro da casca instalada</p>
+<p id="ver">conteúdo 231 — destravado, menu fecha fácil — entra por dentro da casca instalada</p>
 </div></main>
 <div id="bolaKai">K-A.I</div>
 <section id="chat"><header><b>Kai</b><br><small>cole suas chaves (Groq/OpenAI/Gemini), uma por linha — ficam só neste aparelho, para sempre</small></header>
@@ -229,5 +230,6 @@ async function enviar(){
 $("env").onclick=enviar;
 $("txt").onkeydown=e=>{if(e.key==="Enter")enviar()};
 $("bolaKai").onclick=()=>$("chat").classList.toggle("aberto");
+$("bFechar").onclick=()=>{liberaTudo();$("chat").classList.remove("aberto");$("aviso").style.display="none";estado("Menu fechado — aperta o botão voltar/home do celular pra sair, nada preso")};
 add("Kai aqui, Criador. Cola suas chaves ou já pergunta.","kai");
 </script></body></html>
