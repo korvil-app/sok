@@ -1,0 +1,11 @@
+{
+ "ia": "sok",
+ "funcao": "navegacao",
+ "versao": "v2-frente1-2026-12-31",
+ "base_codigo_aberto": "Playwright (Microsoft, Apache-2.0) no servidor/PC",
+ "cdn_oficial": "",
+ "offline_principal": "analisar HTML local (titulo, texto, links), normalizar URLs e fila de navegacao — sem API; abrir pagina permitida no navegador",
+ "exige_download": "Playwright NAO roda dentro da pagina do celular: exige servidor/PC com Node, instalar o pacote (npm) e baixar o navegador do Playwright (centenas de MB) na 1a vez. Sem isso, so a analise local abaixo executa; automacao de navegador nao finge funcionar.",
+ "teste": "node teste-offline.mjs",
+ "api": "so agrega; nenhuma chave neste pacote"
+}

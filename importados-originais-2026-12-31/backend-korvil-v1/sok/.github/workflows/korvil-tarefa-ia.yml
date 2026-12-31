@@ -1,0 +1,32 @@
+name: KORVIL tarefa IA
+on:
+  workflow_dispatch:
+    inputs:
+      assunto:
+        description: Assunto para a IA pesquisar/resumir
+        required: true
+        default: Novidades do KORVIL
+  schedule:
+    - cron: "0 12 * * *"
+permissions:
+  contents: write
+jobs:
+  tarefa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chamar a API usando o Secret
+        env:
+          IA_API_KEY: ${{ secrets.KORVIL_IA_API_KEY }}
+          ASSUNTO: ${{ inputs.assunto || 'Novidades do KORVIL' }}
+        run: |
+          if [ -z "$IA_API_KEY" ]; then echo "Secret KORVIL_IA_API_KEY não configurado"; exit 0; fi
+          mkdir -p backend-korvil
+          curl -s https://api.openai.com/v1/chat/completions             -H "Content-Type: application/json"             -H "Authorization: Bearer $IA_API_KEY"             -d "{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Resuma em pt-BR: $ASSUNTO"}]}"             > backend-korvil/resultado-tarefa.json
+      - name: Salvar resultado
+        run: |
+          git config user.name "korvil-app"
+          git config user.email "korvil.kai@gmail.com"
+          git add backend-korvil/resultado-tarefa.json || true
+          git diff --cached --quiet || git commit -m "Backend KORVIL: resultado da tarefa IA"
+          git push || true

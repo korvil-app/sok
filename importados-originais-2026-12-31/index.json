@@ -1,0 +1,18 @@
+{
+ "repo": "sok",
+ "data": "2026-12-31",
+ "arquivos": [
+  "backend-korvil-v1/sok/.github/workflows/korvil-tarefa-ia.yml",
+  "bibliotecas-todos-repos-v1/sok/biblioteca-korvil/README.md",
+  "bibliotecas-todos-repos-v1/sok/biblioteca-korvil/index.html",
+  "korvil-pesquisa-combinada-v1/repos/sok/chamada-pesquisa.js",
+  "sok-controlador-universal-v1/INICIAR-CONTROLADOR.bat",
+  "sok-controlador-universal-v1/README.md",
+  "sok-controlador-universal-v1/controlador_universal.py",
+  "sok-controlador-universal-v1/iniciar-controlador.sh",
+  "sok-controlador-universal-v1/perfis-dispositivos.json",
+  "sok-controlador-universal-v1/requirements-opcionais.txt",
+  "sok-fluxo-235/fluxo/index.html",
+  "sok-painel-jarvis.html"
+ ]
+}

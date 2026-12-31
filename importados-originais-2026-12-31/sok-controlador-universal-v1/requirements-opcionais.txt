@@ -1,0 +1,5 @@
+# O Controlador funciona sem instalar nada (só Python 3).
+# Estes pacotes são reforços opcionais:
+bleak        # Bluetooth LE pela ponte (sem depender do navegador)
+zeroconf     # descoberta mDNS/Bonjour (Chromecast, AirPlay, impressoras, etc.)
+pyserial     # comandos seriais avançados pelo perfil do aparelho
