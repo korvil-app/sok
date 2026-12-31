@@ -38,7 +38,7 @@ button{display:block;width:min(92vw,380px);margin:10px auto;padding:15px;backgro
 <button id="bTec">⌨ Teclado holográfico — ativar chavinha</button>
 <button id="bFunc">Permissões nativas / funções</button>
 <p id="dica">Segurar na tela e arrastar um pouquinho:<br>para a <b>direita</b> abre a câmera sincronizada<br>para a <b>esquerda</b> liga o teclado<br>Tocar na câmera volta.</p>
-<p id="ver">conteúdo 229 — entra por dentro da casca instalada</p>
+<p id="ver">conteúdo 230 — entra por dentro da casca instalada</p>
 </div></main>
 <div id="bolaKai">K-A.I</div>
 <section id="chat"><header><b>Kai</b><br><small>cole suas chaves (Groq/OpenAI/Gemini), uma por linha — ficam só neste aparelho, para sempre</small></header>
@@ -168,16 +168,23 @@ confere();
 if(localStorage.getItem("korvil-camera-sincronizada")==="1"){
  estado("● Câmera sincronizada — tocando em Câmera ela abre");
 }
+/* destravar: ao sair pra segundo plano pausa e libera tudo; voltar nunca reabre sozinho */
+function liberaTudo(){
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ const c=$("cam");c.srcObject=null;c.style.display="none";
+ $("centro").style.display="grid";
+ if(wake){try{wake.release()}catch(_){}wake=null}
+ ativando=false;
+}
 document.addEventListener("visibilitychange",()=>{
- if(document.visibilityState==="visible"){
-  seguraTela();
-  if(stream&&stream.getVideoTracks().every(t=>t.readyState==="ended"))abreCamera(false);
- }
+ if(document.visibilityState==="hidden")liberaTudo();
+ else estado("● KORVIL ligado — menu na tela, nada travado");
 });
+addEventListener("pagehide",liberaTudo);
 /* gestos: direita = câmera, esquerda = teclado */
 let gx=0,gt=0,gseg=false;
 addEventListener("touchstart",e=>{gx=e.touches[0].clientX;gt=Date.now();gseg=false},{passive:true});
-addEventListener("touchmove",e=>{const dx=e.touches[0].clientX-gx;
+addEventListener("touchmove",e=>{if($("chat").classList.contains("aberto")||stream)return;const dx=e.touches[0].clientX-gx;
  if(Date.now()-gt>180)gseg=true;
  if(gseg&&dx>60){gseg=false;gx=e.touches[0].clientX;abreCamera(false)}
  else if(gseg&&dx<-60){gseg=false;gx=e.touches[0].clientX;$("bTec").click()}},{passive:true});
